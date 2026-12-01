@@ -3,16 +3,19 @@ import copy
 import json
 from collections import Counter
 
+import attr
 import pytest
 
 from blockapi.v2.api.solana_defi import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.layout import Reader
 from blockapi.v2.api.solana_defi.protocols.raydium_clmm import (
+    CLOCK,
     LOCK,
     RaydiumClmmDecoder,
     sqrt_price_at_tick,
 )
+from blockapi.v2.api.solana_defi.rpc import SolanaRpc
 from blockapi.v2.models import AssetType
 
 from .conftest import DATA_DIR
@@ -158,3 +161,38 @@ def test_missing_tick_array_raises(api, fetch):
 )
 def test_sqrt_price_at_tick(tick, expected):
     assert sqrt_price_at_tick(tick) == expected
+
+
+@pytest.mark.parametrize('skewed_reads', [1, 2])
+def test_read_split_across_slots_is_reread_once_then_raises(
+    api, fetch, monkeypatch, skewed_reads
+):
+    original = SolanaRpc.get_multiple_accounts
+    left = [skewed_reads]
+
+    def skewed(self, pks):
+        out = original(self, pks)
+        if CLOCK in pks and left[0]:  # the same-slot read; skew a tick array
+            left[0] -= 1
+            out[pks[-1]] = attr.evolve(out[pks[-1]], slot=out[pks[-1]].slot + 1)
+        return out
+
+    monkeypatch.setattr(SolanaRpc, 'get_multiple_accounts', skewed)
+    if skewed_reads == 2:
+        with pytest.raises(DecoderLayoutError, match='different slots'):
+            fetch('zero_sol')
+        return
+    fetched = fetch('zero_sol')
+    assert fetched.data['rpc_calls'] == 6
+    assert len(api.parse_pools(fetched).data) == 1
+
+
+def test_implausible_accrued_amount_raises(api, fetch):
+    fetched = fetch('zero_sol')
+    (account,) = fetched.extra['sol_raydium'].values()
+    data = bytearray(base64.b64decode(account['data']))
+    last = int.from_bytes(data[97:113], 'little')  # fee_growth_inside_0_last
+    data[97:113] = ((last + (1 << 127)) % (1 << 128)).to_bytes(16, 'little')
+    account['data'] = base64.b64encode(bytes(data)).decode()
+    with pytest.raises(DecoderLayoutError, match='implausible'):
+        api.parse_pools(fetched)

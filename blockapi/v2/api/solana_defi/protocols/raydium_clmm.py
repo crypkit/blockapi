@@ -45,6 +45,7 @@ POSITION_SIZE, POOL_SIZE, TICK_ARRAY_SIZE, LOCK_SIZE, CLOCK_SIZE = (
 )
 TICKS_PER_ARRAY, TICK_LEN, TICKS_OFFSET = 60, 168, 44
 M128 = (1 << 128) - 1
+U64_MAX = (1 << 64) - 1
 
 
 @attr.s(auto_attribs=True, frozen=True, slots=True)
@@ -144,16 +145,22 @@ class RaydiumClmmDecoder(Decoder):
         by_pool: dict[str, list[str]] = {}
         for pk, account in positions.items():
             by_pool.setdefault(_position(account).pool, []).append(pk)
-        keys = [CLOCK]
+        keys, groups = [CLOCK], []
         for pool, pks in by_pool.items():
             keys.append(pool)
             for pk in pks:
                 pos = _position(positions[pk])
-                keys += [pk] + [
+                ticks = [
                     tick_array_pda(pool, t, spacing[pool])
                     for t in (pos.tick_lower, pos.tick_upper)
                 ]
+                keys += [pk] + ticks
+                groups.append([pool, pk] + ticks)
         fresh = rpc.get_multiple_accounts(keys)
+        if _mixed_slots(fresh, groups):  # chunks (100 keys) hit different slots
+            fresh = rpc.get_multiple_accounts(keys)
+            if _mixed_slots(fresh, groups):
+                raise DecoderLayoutError('position accounts read at different slots')
         positions = {pk: fresh[pk] for pk in positions}
         if None in positions.values():
             raise DecoderLayoutError('position closed while fetching')
@@ -208,12 +215,17 @@ class RaydiumClmmDecoder(Decoder):
         amounts = Counter()
         for mint, amount in zip((pool.mint0, pool.mint1), principal(pos, pool)):
             amounts[mint, principal_type] += amount
-        for mint, amount in zip(
-            (pool.mint0, pool.mint1), fees(pos, pool, lower, upper)
-        ):
+        accrued = list(zip((pool.mint0, pool.mint1), fees(pos, pool, lower, upper))) + [
+            (reward.mint, amount)
+            for reward, amount in zip(
+                pool.rewards, rewards(pos, pool, lower, upper, now)
+            )
+        ]
+        for mint, amount in accrued:
+            # a wrapped growth difference shows up as an amount no u64 can hold
+            if amount > U64_MAX:
+                raise DecoderLayoutError(f'{pk}: implausible accrued {amount} {mint}')
             amounts[mint, AssetType.REWARDS] += amount
-        for reward, amount in zip(pool.rewards, rewards(pos, pool, lower, upper, now)):
-            amounts[reward.mint, AssetType.REWARDS] += amount
         items = [
             item(mint, amount, asset_type, ctx)
             for (mint, asset_type), amount in amounts.items()
@@ -268,6 +280,11 @@ def _nft_mints(rpc: SolanaRpc, owner: str, program: str) -> list[str]:
         if Reader(data, 64).u64() == 1:
             mints.append(Reader(data).pubkey())
     return mints
+
+
+def _mixed_slots(accounts: dict, groups: list[list[str]]) -> bool:
+    """True if a position's pool, position and tick arrays come from different slots."""
+    return any(len({accounts[k].slot for k in g if accounts[k]}) > 1 for g in groups)
 
 
 def _present(accounts: dict) -> dict[str, RawAccount]:
