@@ -98,6 +98,9 @@ COINGECKO_IDS_BY_CONTRACTS: list[CoingeckoMapping] = [
     CoingeckoMapping(symbol='FUSE', coingecko_id=CoingeckoId.FUSE, contracts={'fuse'}),
     CoingeckoMapping(symbol='ONE', coingecko_id=CoingeckoId.HARMONY, contracts={'hmy'}),
     CoingeckoMapping(
+        symbol='HYPE', coingecko_id=CoingeckoId.HYPERLIQUID, contracts={'elysium'}
+    ),
+    CoingeckoMapping(
         symbol='IOTX', coingecko_id=CoingeckoId.IOTEX, contracts={'iotex'}
     ),
     CoingeckoMapping(symbol='KCS', coingecko_id=CoingeckoId.KUCOIN, contracts={'kcc'}),
