@@ -51,17 +51,11 @@ class JupiterGovernanceDecoder(Decoder):
         self, rpc: SolanaRpc, owner: str, ctx: DecoderContext
     ) -> dict[str, RawAccount]:
         pk = escrow_address(owner)
-        escrow = rpc.get_multiple_accounts([pk])[pk]
-        if escrow is None:
-            return {}
-
-        accounts = {pk: escrow}
-        if _escrow(escrow, owner)['partial_amount']:
-            # Partial unstakes are keypair accounts (not PDAs) with a variable-size memo.
-            partials = rpc.get_program_accounts(
-                PROGRAM, [memcmp(0, PARTIAL_DISC), memcmp(8, pk)]
-            )
-            accounts.update((a.pubkey, a) for a in partials)
+        accounts = _read(rpc, owner, pk)
+        if not _consistent(accounts, pk, owner):
+            # A partial unstake opened or closed between the two calls; parse
+            # stays strict, so read once more instead of failing the fetch.
+            accounts = _read(rpc, owner, pk)
         return accounts
 
     def parse(
@@ -91,18 +85,10 @@ class JupiterGovernanceDecoder(Decoder):
         else:
             add(escrow['amount'], escrow['ends_at'])
 
-        partial_sum = 0
-        for account in accounts.values():
-            if account.pubkey == pk:
-                continue
-            expect(account, PARTIAL_DISC, None)
-            r = Reader(account.data, 8)
-            if r.pubkey() != pk:
-                raise DecoderLayoutError(f'{account.pubkey}: not a partial of {pk}')
-            amount, expiration = r.u64(), r.i64()
-            partial_sum += amount
+        partials = _partials(accounts, pk)
+        for amount, expiration in partials:
             add(amount, expiration)
-
+        partial_sum = sum(amount for amount, _ in partials)
         if partial_sum != escrow['partial_amount']:
             raise DecoderLayoutError(
                 f'{pk}: partial unstakes sum {partial_sum}'
@@ -123,6 +109,41 @@ class JupiterGovernanceDecoder(Decoder):
                 self.protocol, pk, 'JUP Staking', items, locked_until=locked_until
             )
         ]
+
+
+def _read(rpc: SolanaRpc, owner: str, pk: str) -> dict[str, RawAccount]:
+    escrow = rpc.get_multiple_accounts([pk])[pk]
+    if escrow is None:
+        return {}
+    accounts = {pk: escrow}
+    if _escrow(escrow, owner)['partial_amount']:
+        # Partial unstakes are keypair accounts (not PDAs) with a variable-size memo.
+        partials = rpc.get_program_accounts(
+            PROGRAM, [memcmp(0, PARTIAL_DISC), memcmp(8, pk)]
+        )
+        accounts.update((a.pubkey, a) for a in partials)
+    return accounts
+
+
+def _consistent(accounts: dict[str, RawAccount], pk: str, owner: str) -> bool:
+    if pk not in accounts:
+        return True
+    partial_sum = sum(amount for amount, _ in _partials(accounts, pk))
+    return partial_sum == _escrow(accounts[pk], owner)['partial_amount']
+
+
+def _partials(accounts: dict[str, RawAccount], pk: str) -> list[tuple[int, int]]:
+    """(amount, expiration) of each PartialUnstaking of escrow pk."""
+    out = []
+    for account in accounts.values():
+        if account.pubkey == pk:
+            continue
+        expect(account, PARTIAL_DISC, None)
+        r = Reader(account.data, 8)
+        if r.pubkey() != pk:
+            raise DecoderLayoutError(f'{account.pubkey}: not a partial of {pk}')
+        out.append((r.u64(), r.i64()))
+    return out
 
 
 def _escrow(account: RawAccount, owner: str) -> dict:

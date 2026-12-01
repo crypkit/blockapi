@@ -1,8 +1,11 @@
 import base64
+import json
 from datetime import datetime, timezone
 
 import pytest
+from requests_mock import ANY
 
+from blockapi.test.v2.api.solana_defi.conftest import DATA_DIR
 from blockapi.v2.api.solana_defi import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.jupiter_governance import (
@@ -122,3 +125,35 @@ def test_missing_partial_raises(api, solana_rpc_replay):
     del fetched.extra['sol_jupiter_gov'][PENDING_PARTIAL_PK]
     with pytest.raises(DecoderLayoutError, match='partial unstakes sum'):
         api.parse_pools(fetched)
+
+
+def test_partial_race_rereads_once(api, requests_mock):
+    """The first gPA misses the partial (opened mid-read); the re-read sees it."""
+    recorded = {
+        r['method']: r['response']
+        for r in (
+            json.loads(path.read_text())
+            for path in (DATA_DIR / 'jupiter_governance/pending_partial').glob('*')
+        )
+    }
+    gpa_calls = []
+
+    def respond(request, context):
+        method = request.json()['method']
+        if method == 'getProgramAccounts':
+            gpa_calls.append(method)
+            if len(gpa_calls) == 1:
+                return {'result': {'context': {'slot': 1}, 'value': []}}
+        return recorded[method]
+
+    requests_mock.post(ANY, json=respond)
+    fetched = api.fetch_pools(PENDING_PARTIAL)
+    fetched.time = at(2026, 12, 1)
+    (pool,) = api.parse_pools(fetched).data
+
+    assert fetched.data['rpc_calls'] == 4  # (gMA + gPA) twice
+    assert len(gpa_calls) == 2
+    assert {i.asset_type: int(i.raw['amount']) for i in pool.items} == {
+        AssetType.STAKED: 200386629,
+        AssetType.LOCKED: 3500000000,
+    }
