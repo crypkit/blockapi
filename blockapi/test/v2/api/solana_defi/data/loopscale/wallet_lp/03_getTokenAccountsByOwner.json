@@ -1,0 +1,102 @@
+{
+ "method": "getTokenAccountsByOwner",
+ "params": [
+  "n6gVMVATVhDWeo3hgdujETY4NbXrZAoTfbVZz3ozerU",
+  {
+   "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  },
+  {
+   "encoding": "jsonParsed"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476240133,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "BCueGDLbe5T2GgippWXHKnGkM8FYBi63kX5V44vyXWRH",
+     "account": {
+      "lamports": 1513840,
+      "data": {
+       "program": "spl-token-2022",
+       "parsed": {
+        "info": {
+         "extensions": [
+          {
+           "extension": "immutableOwner"
+          }
+         ],
+         "isNative": false,
+         "mint": "GvEMgNT6GKiYTvg7TskDio6RKzQdCuhwmH55tVCLaJTe",
+         "owner": "n6gVMVATVhDWeo3hgdujETY4NbXrZAoTfbVZz3ozerU",
+         "state": "initialized",
+         "tokenAmount": {
+          "amount": "38435553",
+          "decimals": 6,
+          "uiAmount": 38.435553,
+          "uiAmountString": "38.435553"
+         }
+        },
+        "type": "account"
+       },
+       "space": 170
+      },
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 170
+     }
+    },
+    {
+     "pubkey": "G8gTGx1UaRXU9c89skznFNXBkEWk1XsXuwW1t22LMV2K",
+     "account": {
+      "lamports": 1559560,
+      "data": {
+       "program": "spl-token-2022",
+       "parsed": {
+        "info": {
+         "extensions": [
+          {
+           "extension": "immutableOwner"
+          },
+          {
+           "extension": "transferHookAccount",
+           "state": {
+            "transferring": false
+           }
+          },
+          {
+           "extension": "pausableAccount"
+          }
+         ],
+         "isNative": false,
+         "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+         "owner": "n6gVMVATVhDWeo3hgdujETY4NbXrZAoTfbVZz3ozerU",
+         "state": "initialized",
+         "tokenAmount": {
+          "amount": "650000",
+          "decimals": 6,
+          "uiAmount": 0.65,
+          "uiAmountString": "0.65"
+         }
+        },
+        "type": "account"
+       },
+       "space": 179
+      },
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 179
+     }
+    }
+   ]
+  },
+  "id": 3
+ }
+}

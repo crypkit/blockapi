@@ -6,10 +6,12 @@ from requests_mock import ANY
 
 from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api import SolanaDefiApi
+from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.loopscale import (
     ADMIN_STATE,
     LoopscaleDecoder,
+    strategy_address,
 )
 from blockapi.v2.models import AssetType
 
@@ -58,8 +60,16 @@ def amounts(pools):
     return {p.pool_info.pool_id: int(p.items[0].raw['amount']) for p in pools}
 
 
+def set_byte(fetched, pk, offset, value):
+    account = fetched.extra['shared'][pk]
+    data = bytearray(base64.b64decode(account['data']))
+    data[offset] = value
+    account['data'] = base64.b64encode(bytes(data)).decode()
+
+
 def test_staked_lp_valued_in_principal(api, fetched):
-    assert fetched.data['rpc_calls'] == 2 + PREFETCH_CALLS
+    # gPA, 2 token-account reads (reused from the wallet fetch in production), gMA
+    assert fetched.data['rpc_calls'] == 4 + PREFETCH_CALLS
     pools = api.parse_pools(fetched).data
 
     assert amounts(pools) == {v: e[1] for v, e in EXPECTED.items()}
@@ -82,15 +92,27 @@ def test_interest_accrues_since_last_update(api, fetched):
     assert all(after[v] > before[v] for v in EXPECTED)
 
 
-def test_frozen_protocol_is_flagged(api, fetched):
-    shared = fetched.extra['shared'][ADMIN_STATE]
-    data = bytearray(base64.b64decode(shared['data']))
-    data[104] = 1
-    shared['data'] = base64.b64encode(bytes(data)).decode()
-
+def test_frozen_protocol_is_flagged_and_not_projected(api, fetched):
+    set_byte(fetched, ADMIN_STATE, 104, 1)
     pools = api.parse_pools(fetched).data
     assert {p.pool_info.name for p in pools} == {'Lending Vault (protocol frozen)'}
     assert all(p.items[0].raw['protocol_frozen'] for p in pools)
+    assert not any(p.items[0].raw['interest_projected'] for p in pools)
+
+    booked = amounts(pools)
+    assert all(booked[v] < e[1] for v, e in EXPECTED.items())
+    fetched.time = RECORDED_AT + timedelta(days=1)
+    assert amounts(api.parse_pools(fetched).data) == booked
+
+
+def test_paused_strategy_is_not_projected(api, fetched):
+    set_byte(fetched, strategy_address(USDC_ONRE), 106, 0)  # originations_enabled
+    fetched.time = RECORDED_AT + timedelta(days=1)
+    pools = {p.pool_info.pool_id: p for p in api.parse_pools(fetched).data}
+
+    assert not pools[USDC_ONRE].items[0].raw['interest_projected']
+    assert int(pools[USDC_ONRE].items[0].raw['amount']) < EXPECTED[USDC_ONRE][1]
+    assert int(pools[SOL].items[0].raw['amount']) > EXPECTED[SOL][1]
 
 
 def test_grown_stake_layout_raises(api, fetched):
@@ -105,5 +127,34 @@ def test_grown_stake_layout_raises(api, fetched):
 def test_wallet_without_stakes_returns_empty(api, requests_mock):
     requests_mock.post(ANY, json={'result': {'context': {'slot': 1}, 'value': []}})
     fetched = api.fetch_pools(OWNER)
-    assert fetched.data['rpc_calls'] == 1
+    assert fetched.data['rpc_calls'] == 3
     assert api.parse_pools(fetched).data == []
+
+
+# Staked 10 LP (API amountSupplied 10170199 at recording) plus 38.4 LP in the wallet.
+LP_OWNER = 'n6gVMVATVhDWeo3hgdujETY4NbXrZAoTfbVZz3ozerU'
+USD_INFRA_VAULT = '4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh'
+USD_INFRA_LP = 'GvEMgNT6GKiYTvg7TskDio6RKzQdCuhwmH55tVCLaJTe'
+
+
+def test_wallet_lp_merges_into_the_vault_pool(api, solana_rpc_replay):
+    solana_rpc_replay('loopscale/wallet_lp')
+    fetched = api.fetch_pools(LP_OWNER)
+    fetched.time = datetime(2026, 12, 1, 16, 53, 50, tzinfo=timezone.utc)
+    (pool,) = api.parse_pools(fetched).data
+
+    assert pool.pool_info.pool_id == USD_INFRA_VAULT
+    (balance,) = pool.items
+    assert balance.asset_type == AssetType.DEPOSITED
+    assert (balance.raw['lp'], balance.raw['wallet_lp']) == ('10000000', '38435553')
+    # (10000000 + 38435553) LP * NAV 10000365824596 + 16484.36/s * 7453 s
+    # / lp_supply 9833129282100: staked part 10170199 == API, wallet part 39089724.
+    assert int(balance.raw['amount']) == 49259923
+
+
+def test_claims_only_vault_lp_mints():
+    decoder = LoopscaleDecoder()
+    info = MintInfo(6, SolanaApi.TOKEN_2022_PROGRAM_ID, USD_INFRA_VAULT)
+    assert decoder.claims_mint(USD_INFRA_LP, info)
+    assert not decoder.claims_mint(EXPECTED[USDC_ONRE][0], info)
+    assert LoopscaleDecoder in {type(d) for d in SolanaApi.receipt_decoders}
