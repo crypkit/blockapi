@@ -1,0 +1,83 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "GXyag6Way7vNsNvkYQwAnrRpmN4sApUwcfcuNiPgQBux"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "interface": "FungibleToken",
+    "id": "GXyag6Way7vNsNvkYQwAnrRpmN4sApUwcfcuNiPgQBux",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://cf-ipfs.com/ipfs/QmYZDAzP9eqjYRCDreT1K3ce1opjLd2mUJ83ZVJcmyKMzN",
+     "files": [
+      {
+       "uri": "https://cf-ipfs.com/ipfs/Qma26PGvzy1UJGZ4sECgoHWoX1CjhvK56Ro1aQdAgyFhqu",
+       "mime": "image/png"
+      }
+     ],
+     "metadata": {
+      "description": "EARFQUAKE 2024 ",
+      "name": "EARFQUAKE",
+      "symbol": "EARF",
+      "token_standard": "Fungible"
+     },
+     "links": {
+      "image": "https://cf-ipfs.com/ipfs/Qma26PGvzy1UJGZ4sECgoHWoX1CjhvK56Ro1aQdAgyFhqu"
+     }
+    },
+    "authorities": [
+     {
+      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token",
+     "owner": "DuQby3bHMhNQjT8YMeKT6qQ7qZ6N7yTfRytf6ybq25Pf"
+    },
+    "mutable": false,
+    "burnt": false,
+    "token_info": {
+     "supply": 992840807099256,
+     "decimals": 6,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    }
+   }
+  ],
+  "id": 8
+ }
+}

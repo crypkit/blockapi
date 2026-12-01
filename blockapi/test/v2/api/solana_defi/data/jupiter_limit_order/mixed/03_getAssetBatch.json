@@ -1,0 +1,83 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "AsjDpEEmQgGboRLzq3iJ4ZSKHQuM8E138WVkXm1d3hat"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "interface": "FungibleToken",
+    "id": "AsjDpEEmQgGboRLzq3iJ4ZSKHQuM8E138WVkXm1d3hat",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://ipfs.io/ipfs/QmdcHJuoocBbkBeU36AMPHSpWm9ydQmg3Hb2ndYFX1yobN",
+     "files": [
+      {
+       "uri": "https://ipfs.io/ipfs/QmW9aJJR8CZfAECw9Y8N27SCth3SYb5fwZGEvgyu2hyxYi",
+       "mime": "image/png"
+      }
+     ],
+     "metadata": {
+      "description": "Alita: Battle Angel\r\nFight against Dolos The Bully https://x.com/dolos_diary\r\n\r\nFor HER!",
+      "name": "Alita",
+      "symbol": "Alita",
+      "token_standard": "Fungible"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmW9aJJR8CZfAECw9Y8N27SCth3SYb5fwZGEvgyu2hyxYi"
+     }
+    },
+    "authorities": [
+     {
+      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token",
+     "owner": "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1"
+    },
+    "mutable": false,
+    "burnt": false,
+    "token_info": {
+     "supply": 998156973127766,
+     "decimals": 6,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    }
+   }
+  ],
+  "id": 3
+ }
+}

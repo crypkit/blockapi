@@ -1,0 +1,83 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "7anJ6gY9H5K5XTnBPiZPrCxjeKNnP5SBxZW8FFxzpump"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "interface": "FungibleToken",
+    "id": "7anJ6gY9H5K5XTnBPiZPrCxjeKNnP5SBxZW8FFxzpump",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://ipfs.io/ipfs/QmPhwLBc5uRA41uFKjwdZ9eV3dsY35CgoALwQvfma4FbYd",
+     "files": [
+      {
+       "uri": "https://ipfs.io/ipfs/QmaUCT2yJ5A8v5Dxd55hS7kV9LhQKTUPKRTNrvTBBwMHKB",
+       "mime": "image/png"
+      }
+     ],
+     "metadata": {
+      "description": "You like to buy meme coins? GAAAYY",
+      "name": "GAAAYY",
+      "symbol": "GAAAYY",
+      "token_standard": "Fungible"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmaUCT2yJ5A8v5Dxd55hS7kV9LhQKTUPKRTNrvTBBwMHKB"
+     }
+    },
+    "authorities": [
+     {
+      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token",
+     "owner": "6Jg32T7ciFhWRfZzanSRE5HVtxpQPeJhGfjFTeBfUw7r"
+    },
+    "mutable": false,
+    "burnt": false,
+    "token_info": {
+     "supply": 998220350923763,
+     "decimals": 6,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    }
+   }
+  ],
+  "id": 6
+ }
+}
