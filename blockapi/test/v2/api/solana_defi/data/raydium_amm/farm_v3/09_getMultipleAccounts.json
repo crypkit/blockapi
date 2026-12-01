@@ -1,0 +1,71 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "4EwbZo8BZXP5313z5A2H11MRBP15M5n6YxfmkjXESKAW",
+   "8tnpAECxAT9nHBqR1Ba494Ar5dQMPGhL31MmPJz1zZvY",
+   "BihEG2r7hYax6EherbRmuLLrySBuSXx4PYGd9gAsktKY",
+   "SysvarC1ock11111111111111111111111111111111"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.4.2",
+    "slot": 476250734
+   },
+   "value": [
+    {
+     "data": [
+      "AQAAAAAAAAD/AAAAAAAAAHVGOxPNp222DfzL4x7V/CEcMZ3a7PPcqhvSOyeluvlpn0MrR+YigqNY5gHNDbS0emUyAmyVMnqGUqdDfzD3JJcFbi5biuhaxy9JKpHBKlrVCfYFdU9E3Cnfqc2Lz1DJmN8CXwxDiW370ssY+neeQaFrELHzTYIikR2L9aumbr0j6AMAAAAAAAABAAAAAAAAANDoyQ1WDAAAE3viyhQAAAAAAAAAAAAAAAX+YhwAAAAAECwAAAAAAAA=",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 2282880,
+     "owner": "EhhTKczWMGQt46ynNeRX1WfeagwwJd7ufHvCDjRxjo5Q",
+     "rentEpoch": 18446744073709551615,
+     "space": 200
+    },
+    {
+     "data": [
+      "N5mMy/LQRYthXLzGsaNnxHSen+9zBmIuGxtYkQEgvJo47KAEYZ6Dk1FAV9FgNhd4sm52n0FbQaGMldPZK2FNknZmgsY9KQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 2040480,
+     "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "rentEpoch": 18446744073709551615,
+     "space": 165
+    },
+    {
+     "data": [
+      "N5mMy/LQRYthXLzGsaNnxHSen+9zBmIuGxtYkQEgvJo47KAEYZ6Dk1FAV9FgNhd4sm52n0FbQaGMldPZK2FNkhDiroAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 2041332,
+     "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "rentEpoch": 18446744073709551615,
+     "space": 165
+    },
+    {
+     "data": [
+      "bgJjHAAAAAB3aA5rAAAAAE4EAAAAAAAATwQAAAAAAACBBA9rAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 1169280,
+     "owner": "Sysvar1111111111111111111111111111111111111",
+     "rentEpoch": 18446744073709551615,
+     "space": 40
+    }
+   ]
+  },
+  "id": 9
+ }
+}
