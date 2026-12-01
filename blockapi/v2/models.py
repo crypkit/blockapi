@@ -450,6 +450,7 @@ class CoingeckoId(str, Enum):
     FUSE = 'fuse-network-token'
     HARMONY = 'harmony'
     HUOBI = 'huobi-token'
+    HYPERLIQUID = 'hyperliquid'
     IOTEX = 'iotex'
     KLAY = 'klaytn'
     KUCOIN = 'kucoin-shares'

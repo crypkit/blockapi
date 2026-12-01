@@ -132,6 +132,26 @@ def test_get_coin_returns_defined_coin(balance_parser):
     assert coin.info.coingecko_id == CoingeckoId.ETHEREUM
 
 
+@pytest.mark.parametrize(
+    ('token_id', 'expected_id'),
+    [('elysium', 'hyperliquid'), ('0x' + '1' * 40, None)],
+)
+def test_elysium_hype_mapping(balance_parser, token_id, expected_id):
+    balance = DebankModelBalanceItem(
+        id=token_id,
+        chain='elysium',
+        name='HYPE',
+        symbol='HYPE',
+        decimals=18,
+        amount=Decimal(1),
+    )
+
+    coin = balance_parser.get_coin(balance)
+    assert coin.info.coingecko_id == expected_id
+    assert coin.blockchain == 'elysium'
+    assert coin.address == token_id
+
+
 def test_get_coin_preserves_protocol_id(balance_parser):
     balance = DebankModelBalanceItem(
         id="eth",
