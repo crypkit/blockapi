@@ -19,10 +19,15 @@ from blockapi.v2.models import (
 
 
 @pytest.fixture(autouse=True)
-def _reset_caches():
+def _reset_caches(monkeypatch):
+    monkeypatch.setattr(SolanaApi, 'receipt_decoders', [])
     SolanaApi._das_cache = {}
+    SolanaApi._mint_cache = {}
+    SolanaApi._token_accounts_cache = {}
     yield
     SolanaApi._das_cache = {}
+    SolanaApi._mint_cache = {}
+    SolanaApi._token_accounts_cache = {}
 
 
 def test_merge_balances_with_different_coins(solana_api, balances_with_different_coins):

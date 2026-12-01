@@ -22,7 +22,7 @@ from blockapi.v2.api.solana_defi.base import (
 )
 from blockapi.v2.api.solana_defi.layout import Reader
 from blockapi.v2.api.solana_defi.pda import anchor_discriminator
-from blockapi.v2.api.solana_defi.rpc import SolanaRpc, data_size, memcmp
+from blockapi.v2.api.solana_defi.rpc import SolanaRpc, memcmp
 from blockapi.v2.models import AssetType, Pool, Protocol
 
 TRIGGER_PROGRAM = 'j1o2qRpjcyUwEvwtcfhEQefh773ZgjxcVRry7LDqg5X'
@@ -56,10 +56,10 @@ class JupiterLimitOrderDecoder(Decoder):
     ) -> dict[str, RawAccount]:
         return {
             a.pubkey: a
-            for program, (size, *_) in ORDERS.items()
+            for program in ORDERS
+            # No dataSize filter: a resized order must fail in parse, not vanish.
             for a in rpc.get_program_accounts(
-                program,
-                [memcmp(0, ORDER_DISC), memcmp(8, owner), data_size(size)],
+                program, [memcmp(0, ORDER_DISC), memcmp(8, owner)]
             )
         }
 

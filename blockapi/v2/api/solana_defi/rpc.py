@@ -5,6 +5,7 @@ import base58
 
 from blockapi.v2.api.solana import _HeliusRetry
 from blockapi.v2.api.solana_defi.base import RawAccount
+from blockapi.v2.base import ApiException
 
 if TYPE_CHECKING:
     from blockapi.v2.api.solana import SolanaApi
@@ -22,18 +23,29 @@ def data_size(size: int) -> dict:
 
 
 class SolanaRpc:
-    """Account reads over SolanaApi._request (Helius retry, rate limit); counts calls."""
+    """Account reads over SolanaApi._request (Helius retry, rate limit).
+
+    `calls` counts every request the api sent since, DAS and mint reads included.
+    """
 
     CHUNK = 100
 
     def __init__(self, api: 'SolanaApi'):
         self._api = api
         self.retry = _HeliusRetry()
-        self.calls = 0
+        self._first_request_id = api._request_id
+
+    @property
+    def calls(self) -> int:
+        return self._api._request_id - self._first_request_id
 
     def _call(self, method: str, params: list) -> dict:
-        self.calls += 1
         return self._api._request(method, params, retry=self.retry)['result']
+
+    def token_accounts(self, owner: str) -> list[dict]:
+        """jsonParsed token accounts of both token programs (60 s cache)."""
+        responses = self._api._get_token_accounts(owner, retry=self.retry)
+        return [a for r in responses for a in r['result']['value']]
 
     def get_account(self, pk: str) -> Optional[RawAccount]:
         res = self._call('getAccountInfo', [pk, {'encoding': 'base64'}])
@@ -67,9 +79,28 @@ class SolanaRpc:
                 'offset': data_slice[0],
                 'length': data_slice[1],
             }
-        res = self._call('getProgramAccounts', [program, config])
-        slot = res['context']['slot']
-        return [_raw(a['pubkey'], a['account'], slot) for a in res['value']]
+        if not self._api._is_helius_rpc():
+            res = self._call('getProgramAccounts', [program, config])
+            slot = res['context']['slot']
+            return [_raw(a['pubkey'], a['account'], slot) for a in res['value']]
+
+        # Helius serves gPA paginated (cheaper, no timeouts on big programs); a
+        # short page is not the end, only a null paginationKey is.
+        config['limit'] = self._api.HELIUS_PROGRAM_ACCOUNTS_PAGE_SIZE
+        out, seen = [], set()
+        while True:
+            res = self._call('getProgramAccountsV2', [program, config])
+            slot = res['context']['slot']
+            out += [
+                _raw(a['pubkey'], a['account'], slot) for a in res['value']['accounts']
+            ]
+            key = res['value'].get('paginationKey')
+            if key is None:
+                return out
+            if key in seen:
+                raise ApiException('Solana RPC returned a repeated pagination key')
+            seen.add(key)
+            config = {**config, 'paginationKey': key}
 
 
 def _raw(pk: str, value: Optional[dict], slot: int) -> Optional[RawAccount]:

@@ -5,6 +5,7 @@ from decimal import Decimal
 import attr
 import pytest
 
+from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api.solana_defi import SolanaDefiApi
 from blockapi.v2.api.solana_defi.api import _decode
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
@@ -90,7 +91,7 @@ def amounts(pools):
 
 
 def test_obligations_of_every_type(api, fetched):
-    assert fetched.data['rpc_calls'] == 2
+    assert fetched.data['rpc_calls'] == 2 + PREFETCH_CALLS
     pools = api.parse_pools(fetched).data
 
     assert amounts(pools) == EXPECTED

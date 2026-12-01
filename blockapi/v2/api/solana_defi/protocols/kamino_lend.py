@@ -28,7 +28,7 @@ from blockapi.v2.api.solana_defi.base import (
 )
 from blockapi.v2.api.solana_defi.layout import Reader
 from blockapi.v2.api.solana_defi.pda import anchor_discriminator
-from blockapi.v2.api.solana_defi.rpc import data_size, memcmp
+from blockapi.v2.api.solana_defi.rpc import memcmp
 from blockapi.v2.models import AssetType, Protocol
 
 PROGRAM = 'KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD'
@@ -177,7 +177,7 @@ class KaminoLendDecoder(Decoder):
 
     def fetch(self, rpc, owner, ctx):
         obligations = rpc.get_program_accounts(
-            PROGRAM, [data_size(OBLIGATION_SIZE), memcmp(64, owner)]
+            PROGRAM, [memcmp(0, OBLIGATION_DISC), memcmp(64, owner)]
         )
         keys = set()
         for account in obligations:

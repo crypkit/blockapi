@@ -1,0 +1,91 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "So11111111111111111111111111111111111111112",
+   "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+   null,
+   {
+    "interface": "Custom",
+    "id": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg",
+     "files": [
+      {
+       "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg",
+       "mime": "image/svg+xml"
+      }
+     ],
+     "metadata": {
+      "name": "USDT",
+      "symbol": "USDT"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg"
+     },
+     "category": "image"
+    },
+    "authorities": [
+     {
+      "address": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token",
+     "owner": "2w4A1eGyjRutakyFdmVyBiLPf98qKxNTC2LpuwhaCruZ"
+    },
+    "supply": {
+     "print_max_supply": 0,
+     "print_current_supply": 0,
+     "edition_nonce": 255
+    },
+    "mutable": true,
+    "burnt": false,
+    "token_info": {
+     "supply": 3839902953261216,
+     "decimals": 6,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "mint_authority": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
+     "freeze_authority": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi"
+    }
+   }
+  ]
+ }
+}

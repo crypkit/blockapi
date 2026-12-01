@@ -1413,3 +1413,6 @@ class ParseResult:
     errors: Optional[list[Union[str, dict]]] = None
     cursor: Optional[str] = None
     time: Optional[datetime] = None
+    # Project (protocol) ids whose positions could not be read this time; their
+    # last known positions must be kept, not closed. None = not reported.
+    incomplete_projects: Optional[list[str]] = None

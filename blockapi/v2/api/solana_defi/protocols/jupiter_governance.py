@@ -4,6 +4,8 @@ ASR rewards are out of scope: unclaimed ASR sits in an off-chain Merkle
 distributor and needs Jupiter's proof, so plain RPC cannot read it.
 """
 
+from typing import Optional
+
 import base58
 
 from blockapi.v2.api.solana_defi.base import (
@@ -47,15 +49,19 @@ class JupiterGovernanceDecoder(Decoder):
     )
     program_ids = (PROGRAM,)
 
+    def pdas(self, owner: str, ctx: DecoderContext) -> list[str]:
+        return [escrow_address(owner)]
+
     def fetch(
         self, rpc: SolanaRpc, owner: str, ctx: DecoderContext
     ) -> dict[str, RawAccount]:
         pk = escrow_address(owner)
-        accounts = _read(rpc, owner, pk)
+        accounts = _read(rpc, owner, pk, ctx.pda_accounts[pk])
         if not _consistent(accounts, pk, owner):
             # A partial unstake opened or closed between the two calls; parse
             # stays strict, so read once more instead of failing the fetch.
-            accounts = _read(rpc, owner, pk)
+            escrow = rpc.get_multiple_accounts([pk])[pk]
+            accounts = _read(rpc, owner, pk, escrow)
         return accounts
 
     def parse(
@@ -111,8 +117,9 @@ class JupiterGovernanceDecoder(Decoder):
         ]
 
 
-def _read(rpc: SolanaRpc, owner: str, pk: str) -> dict[str, RawAccount]:
-    escrow = rpc.get_multiple_accounts([pk])[pk]
+def _read(
+    rpc: SolanaRpc, owner: str, pk: str, escrow: Optional[RawAccount]
+) -> dict[str, RawAccount]:
     if escrow is None:
         return {}
     accounts = {pk: escrow}

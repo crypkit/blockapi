@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from requests_mock import ANY
 
+from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.loopscale import (
@@ -58,7 +59,7 @@ def amounts(pools):
 
 
 def test_staked_lp_valued_in_principal(api, fetched):
-    assert fetched.data['rpc_calls'] == 2
+    assert fetched.data['rpc_calls'] == 2 + PREFETCH_CALLS
     pools = api.parse_pools(fetched).data
 
     assert amounts(pools) == {v: e[1] for v, e in EXPECTED.items()}

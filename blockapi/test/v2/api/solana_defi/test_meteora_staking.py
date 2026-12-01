@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from requests_mock import ANY
 
+from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS, _key
 from blockapi.v2.api.solana_defi import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.meteora_staking import (
@@ -74,7 +75,7 @@ def amounts(pool):
 )
 def test_positions(api, solana_rpc_replay, case, owner, rpc_calls, expected):
     fetched = fetch(api, solana_rpc_replay, case, owner)
-    assert fetched.data['rpc_calls'] == rpc_calls
+    assert fetched.data['rpc_calls'] == rpc_calls + PREFETCH_CALLS
 
     (pool,) = api.parse_pools(fetched).data
     assert pool.pool_info.pool_id == escrow_address(owner)
@@ -140,21 +141,23 @@ def test_unstake_race_is_reread_once(api, requests_mock):
     records = {}
     for path in data.glob('*.json'):
         record = json.loads(path.read_text())
-        records[record['method']] = record['response']
-    full = records['getProgramAccounts']
+        records[_key(record['method'], record['params'])] = record['response']
+    (full,) = (r for k, r in records.items() if 'getProgramAccounts' in k)
     partial = json.loads(json.dumps(full))
     partial['result']['value'] = partial['result']['value'][1:]
     gpa = [partial, full]
 
     def respond(request, context):
-        method = request.json()['method']
-        return gpa.pop(0) if method == 'getProgramAccounts' else records[method]
+        body = request.json()
+        if body['method'] == 'getProgramAccounts':
+            return gpa.pop(0)
+        return records[_key(body['method'], body['params'])]
 
     requests_mock.post(ANY, json=respond)
     fetched = api.fetch_pools(LOCKED_CLAIMABLE)
     fetched.time = RECORDED_AT
 
-    assert fetched.data['rpc_calls'] == 4
+    assert fetched.data['rpc_calls'] == 4 + PREFETCH_CALLS  # (gMA + gPA) twice
     (pool,) = api.parse_pools(fetched).data
     assert amounts(pool) == {
         AssetType.LOCKED: Decimal('5002.560842'),

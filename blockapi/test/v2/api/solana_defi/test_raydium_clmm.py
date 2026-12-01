@@ -18,7 +18,7 @@ from blockapi.v2.api.solana_defi.protocols.raydium_clmm import (
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc
 from blockapi.v2.models import AssetType
 
-from .conftest import DATA_DIR
+from .conftest import DATA_DIR, PREFETCH_CALLS
 
 NO_MINT = '11111111111111111111111111111111'
 # Random public wallets found through CLMM / lock program accounts.
@@ -75,7 +75,7 @@ def _expected(sim, pool_data):
 )
 def test_positions_match_program_simulation(api, fetch, label):
     fetched = fetch(label)
-    assert fetched.data['rpc_calls'] <= 5
+    assert fetched.data['rpc_calls'] <= 5 + PREFETCH_CALLS
     positions = [pk for pk in fetched.extra['sol_raydium'] if pk in SIMULATION]
     assert positions
 
@@ -183,7 +183,7 @@ def test_read_split_across_slots_is_reread_once_then_raises(
             fetch('zero_sol')
         return
     fetched = fetch('zero_sol')
-    assert fetched.data['rpc_calls'] == 6
+    assert fetched.data['rpc_calls'] == 6 + PREFETCH_CALLS
     assert len(api.parse_pools(fetched).data) == 1
 
 

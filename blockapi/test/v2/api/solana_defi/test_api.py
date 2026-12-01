@@ -1,11 +1,17 @@
 import base64
+import struct
+import time
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Optional
 
+import base58
 import pytest
 from requests_mock import ANY
 
+from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api import SolanaDefiApi
+from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi import DECODERS
 from blockapi.v2.api.solana_defi.base import (
     Decoder,
@@ -17,7 +23,7 @@ from blockapi.v2.api.solana_defi.base import (
 from blockapi.v2.api.solana_defi.layout import Reader
 from blockapi.v2.api.solana_defi.pda import anchor_discriminator, find_program_address
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc, data_size, memcmp
-from blockapi.v2.base import InvalidAddressException
+from blockapi.v2.base import ApiException, InvalidAddressException
 from blockapi.v2.models import AssetType, Blockchain, Protocol
 
 VOTER = 'voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj'
@@ -80,11 +86,17 @@ def test_fetch_parse_round_trip(api, solana_rpc_replay):
     solana_rpc_replay('dummy')
     fetched = api.fetch_pools(OWNER)
 
-    assert fetched.data == {'address': OWNER, 'rpc_calls': 2}
+    assert fetched.data == {
+        'address': OWNER,
+        'rpc_calls': 2 + PREFETCH_CALLS,
+        'incomplete': {},
+    }
     assert list(fetched.extra['sol_dummy']) == [ESCROW]
     assert list(fetched.extra['shared']) == [LOCKER]
 
-    (pool,) = api.parse_pools(fetched).data
+    parsed = api.parse_pools(fetched)
+    assert parsed.incomplete_projects == []
+    (pool,) = parsed.data
     assert pool.pool_info.pool_id == ESCROW
     assert pool.pool_info.project_id == 'sol_dummy'
     (balance,) = pool.items
@@ -127,7 +139,7 @@ def test_empty_decoders_return_empty_result_without_rpc(requests_mock):
     api = SolanaDefiApi()
     api.decoders = []
     fetched = api.fetch_pools(OWNER)
-    assert fetched.data == {'address': OWNER, 'rpc_calls': 0}
+    assert fetched.data == {'address': OWNER, 'rpc_calls': 0, 'incomplete': {}}
     assert api.parse_pools(fetched).data == []
     assert not requests_mock.called
 
@@ -156,12 +168,13 @@ def test_get_multiple_accounts_chunks_and_counts(requests_mock):
     assert len(out) == 150 and set(out.values()) == {None}
 
 
-def test_coin_uses_das_cache_without_rpc(api, requests_mock):
+def test_coin_uses_caches_without_rpc(api, requests_mock):
     SolanaDefiApi._das_cache[JUP_MINT] = {
         'id': JUP_MINT,
         'content': {'metadata': {'symbol': 'JUP', 'name': 'Jupiter'}},
         'token_info': {'decimals': 6},
     }
+    SolanaDefiApi._mint_cache[JUP_MINT] = MintInfo(6, SolanaApi.TOKEN_PROGRAM_ID, None)
     ctx = api._context(SolanaRpc(api), datetime.now(timezone.utc), shared={})
     coin = ctx.coin(JUP_MINT)
     assert (coin.symbol, coin.decimals, coin.blockchain) == (
@@ -172,23 +185,329 @@ def test_coin_uses_das_cache_without_rpc(api, requests_mock):
     assert not requests_mock.called
 
 
-def test_coin_falls_back_to_mint_account_decimals(api, requests_mock):
-    mint_data = bytes(44) + bytes([9]) + bytes(37)
-
+def test_coin_decimals_come_from_the_mint_account(api, requests_mock):
     def respond(request, context):
-        if request.json()['method'] == 'getAssetBatch':
+        body = request.json()
+        if body['method'] == 'getAssetBatch':
             return {'error': {'code': -32601, 'message': 'Method not found'}}
-        value = {
-            'owner': 'Tokenkeg',
-            'data': [base64.b64encode(mint_data).decode()],
+        return {
+            'result': {
+                'context': {'slot': 1},
+                'value': [_mint_value(9) for _ in body['params'][0]],
+            }
         }
-        return {'result': {'context': {'slot': 1}, 'value': value}}
 
     requests_mock.post(ANY, json=respond)
     ctx = api._context(SolanaRpc(api), datetime.now(timezone.utc), shared={})
     assert ctx.coin(JUP_MINT).decimals == 9
     assert ctx.coin(JUP_MINT).decimals == 9  # memoized per run
     assert [r.json()['method'] for r in requests_mock.request_history] == [
+        'getMultipleAccounts',
         'getAssetBatch',
-        'getAccountInfo',
     ]
+
+
+def _mint_value(decimals: int, authority: Optional[str] = None, extra=b'') -> dict:
+    """A base64 SPL mint account value (82-byte base layout)."""
+    data = (
+        struct.pack('<I', 1 if authority else 0)
+        + (base58.b58decode(authority) if authority else bytes(32))
+        + bytes(8)
+        + bytes([decimals, 1])
+        + bytes(36)
+    )
+    return {
+        'owner': SolanaApi.TOKEN_PROGRAM_ID,
+        'data': [base64.b64encode(data + extra).decode(), 'base64'],
+    }
+
+
+class FailingDecoder(Decoder):
+    program_ids = (VOTER,)
+
+    def __init__(self, protocol_id: str, stage: str):
+        self.protocol = Protocol.from_api(
+            protocol_id=protocol_id, chain='sol', name=protocol_id, user_deposit=0
+        )
+        self.stage = stage
+
+    def fetch(self, rpc, owner, ctx):
+        if self.stage == 'fetch':
+            raise RuntimeError('fetch broke')
+        return {}
+
+    def parse(self, owner, accounts, ctx):
+        if self.stage == 'parse':
+            raise DecoderLayoutError('parse broke')
+        return []
+
+
+def test_failing_decoders_are_isolated_and_reported(api, solana_rpc_replay):
+    solana_rpc_replay('dummy')
+    api.decoders += [
+        FailingDecoder('sol_fetch_broken', 'fetch'),
+        FailingDecoder('sol_parse_broken', 'parse'),
+    ]
+    fetched = api.fetch_pools(OWNER)
+    assert fetched.data['incomplete'] == {
+        'sol_fetch_broken': 'RuntimeError: fetch broke'
+    }
+    assert 'sol_fetch_broken' not in fetched.extra
+
+    parsed = api.parse_pools(fetched)
+    assert [p.pool_info.pool_id for p in parsed.data] == [ESCROW]
+    assert parsed.incomplete_projects == ['sol_fetch_broken', 'sol_parse_broken']
+
+
+@pytest.mark.parametrize('stage', ['fetch', 'parse'])
+def test_all_decoders_failing_raises(stage, requests_mock):
+    api = SolanaDefiApi()
+    api.decoders = [FailingDecoder('sol_a', stage), FailingDecoder('sol_b', stage)]
+    if stage == 'fetch':
+        with pytest.raises(RuntimeError, match='fetch broke'):
+            api.fetch_pools(OWNER)
+        return
+    with pytest.raises(DecoderLayoutError, match='parse broke'):
+        api.parse_pools(api.fetch_pools(OWNER))
+
+
+class PdaDecoder(Decoder):
+    program_ids = (VOTER,)
+
+    def __init__(self, protocol_id: str, pda: str):
+        self.protocol = Protocol.from_api(
+            protocol_id=protocol_id, chain='sol', name=protocol_id, user_deposit=0
+        )
+        self.pda = pda
+        self.seen = None
+
+    def pdas(self, owner, ctx):
+        return [self.pda]
+
+    def fetch(self, rpc, owner, ctx):
+        self.seen = ctx.pda_accounts[self.pda]
+        return {}
+
+    def parse(self, owner, accounts, ctx):
+        return []
+
+
+def test_pdas_of_all_decoders_are_read_in_one_call(requests_mock):
+    def respond(request, context):
+        pks = request.json()['params'][0]
+        value = {'owner': VOTER, 'data': [base64.b64encode(b'x').decode()]}
+        return {
+            'result': {
+                'context': {'slot': 5},
+                'value': [value if pk == ESCROW else None for pk in pks],
+            }
+        }
+
+    requests_mock.post(ANY, json=respond)
+    api = SolanaDefiApi()
+    api.decoders = [PdaDecoder('sol_a', ESCROW), PdaDecoder('sol_b', LOCKER)]
+    fetched = api.fetch_pools(OWNER)
+
+    assert fetched.data['rpc_calls'] == 1
+    (request,) = requests_mock.request_history
+    assert request.json()['method'] == 'getMultipleAccounts'
+    assert request.json()['params'][0] == [ESCROW, LOCKER]
+    assert api.decoders[0].seen.data == b'x'
+    assert api.decoders[1].seen is None
+
+
+def test_pda_read_failure_marks_only_pda_decoders_incomplete(api, requests_mock):
+    requests_mock.post(ANY, json={'error': {'code': -32000, 'message': 'boom'}})
+    api.decoders = [PdaDecoder('sol_a', ESCROW), FailingDecoder('sol_ok', 'none')]
+    fetched = api.fetch_pools(OWNER)
+    assert fetched.data['incomplete'] == {'sol_a': 'ApiException: boom'}
+    assert api.parse_pools(fetched).incomplete_projects == ['sol_a']
+
+
+def test_get_program_accounts_paginates_on_helius(requests_mock):
+    account = {'owner': VOTER, 'data': [base64.b64encode(b'a').decode(), 'base64']}
+    pages = [
+        {'accounts': [{'pubkey': 'pk1', 'account': account}], 'paginationKey': 'k1'},
+        {'accounts': [], 'paginationKey': 'k2'},  # a short page is not the end
+        {'accounts': [{'pubkey': 'pk2', 'account': account}], 'paginationKey': None},
+    ]
+    requests_mock.post(
+        ANY,
+        [{'json': {'result': {'context': {'slot': 9}, 'value': p}}} for p in pages],
+    )
+    rpc = SolanaRpc(SolanaDefiApi(base_url='https://mainnet.helius-rpc.com/'))
+    accounts = rpc.get_program_accounts(VOTER, [memcmp(0, ESCROW_DISC)])
+
+    assert [a.pubkey for a in accounts] == ['pk1', 'pk2']
+    assert {a.slot for a in accounts} == {9}
+    assert rpc.calls == 3
+    bodies = [r.json() for r in requests_mock.request_history]
+    assert {b['method'] for b in bodies} == {'getProgramAccountsV2'}
+    configs = [b['params'][1] for b in bodies]
+    assert [c.get('paginationKey') for c in configs] == [None, 'k1', 'k2']
+    assert configs[0]['limit'] == SolanaApi.HELIUS_PROGRAM_ACCOUNTS_PAGE_SIZE
+    assert configs[0]['filters'] == [memcmp(0, ESCROW_DISC)]
+
+
+def test_get_program_accounts_rejects_repeated_pagination_key(requests_mock):
+    page = {'accounts': [], 'paginationKey': 'k1'}
+    requests_mock.post(ANY, json={'result': {'context': {'slot': 9}, 'value': page}})
+    rpc = SolanaRpc(SolanaDefiApi(base_url='https://mainnet.helius-rpc.com/'))
+    with pytest.raises(ApiException, match='repeated pagination key'):
+        rpc.get_program_accounts(VOTER, [])
+
+
+def _token_accounts(*tokens: tuple[str, int, int]) -> dict:
+    return {
+        'result': {
+            'context': {'slot': 1},
+            'value': [
+                {
+                    'pubkey': f'ata{i}',
+                    'account': {
+                        'data': {
+                            'parsed': {
+                                'info': {
+                                    'mint': mint,
+                                    'tokenAmount': {
+                                        'amount': str(amount),
+                                        'decimals': decimals,
+                                        'uiAmountString': str(
+                                            Decimal(amount).scaleb(-decimals)
+                                        ),
+                                    },
+                                }
+                            }
+                        }
+                    },
+                }
+                for i, (mint, amount, decimals) in enumerate(tokens)
+            ],
+        }
+    }
+
+
+RECEIPT_MINT = 'METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL'
+RECEIPT_AUTHORITY = LOCKER
+
+
+def _wallet_rpc(requests_mock):
+    def respond(request, context):
+        body = request.json()
+        method, params = body['method'], body['params']
+        if method == 'getBalance':
+            return {'result': {'value': 0}}
+        if method == 'getTokenAccountsByOwner':
+            if params[1]['programId'] == SolanaApi.TOKEN_PROGRAM_ID:
+                return _token_accounts((JUP_MINT, 5_000_000, 6), (RECEIPT_MINT, 7, 6))
+            return _token_accounts()
+        if method == 'getMultipleAccounts':
+            authority = {RECEIPT_MINT: RECEIPT_AUTHORITY}
+            values = [_mint_value(6, authority.get(m)) for m in params[0]]
+            return {'result': {'context': {'slot': 1}, 'value': values}}
+        if method == 'getAssetBatch':
+            return {'result': []}
+        if method == 'getProgramAccounts':
+            return {'result': []}
+        raise AssertionError(method)
+
+    requests_mock.post(ANY, json=respond)
+
+
+class ReceiptDecoder(Decoder):
+    protocol = DummyEscrowDecoder.protocol
+    program_ids = (VOTER,)
+
+    def claims_mint(self, mint, info):
+        return info.mint_authority == RECEIPT_AUTHORITY
+
+    def fetch(self, rpc, owner, ctx):
+        return {}
+
+    def parse(self, owner, accounts, ctx):
+        return []
+
+
+def test_wallet_drops_receipt_tokens_claimed_by_a_decoder(requests_mock, monkeypatch):
+    _wallet_rpc(requests_mock)
+    monkeypatch.setattr(SolanaApi, 'receipt_decoders', [ReceiptDecoder()])
+    api = SolanaApi()
+    fetched = api.fetch_balances(OWNER)
+
+    assert fetched.extra['receipt_mints'] == [RECEIPT_MINT]
+    mints = {b.coin.address for b in api.parse_balances(fetched).data}
+    assert mints == {JUP_MINT}
+    gma = [
+        r.json()['params'][0]
+        for r in requests_mock.request_history
+        if r.json()['method'] == 'getMultipleAccounts'
+    ]
+    assert gma == [[JUP_MINT, RECEIPT_MINT]]
+
+
+def test_registered_decoders_claim_nothing_yet():
+    assert SolanaApi.receipt_decoders == []
+
+
+def test_token_accounts_are_reused_from_the_wallet_fetch(requests_mock, monkeypatch):
+    _wallet_rpc(requests_mock)
+    monkeypatch.setattr(SolanaApi, 'receipt_decoders', [])
+    SolanaApi().fetch_balances(OWNER)
+    sent = requests_mock.call_count
+
+    api = SolanaDefiApi()
+    ctx = api._context(SolanaRpc(api), datetime.now(timezone.utc), shared={})
+    accounts = ctx.token_accounts(OWNER)
+    assert [a['account']['data']['parsed']['info']['mint'] for a in accounts] == [
+        JUP_MINT,
+        RECEIPT_MINT,
+    ]
+    assert requests_mock.call_count == sent  # cache hit, no RPC
+
+    expired = time.monotonic() + SolanaApi.TOKEN_ACCOUNTS_TTL_SECONDS
+    monkeypatch.setattr(time, 'monotonic', lambda: expired)
+    ctx.token_accounts(OWNER)
+    assert requests_mock.call_count == sent + 2
+
+
+SPYX = 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W'  # SP500 xStock, Token-2022
+SPYX_SWITCH = 1793454300  # newMultiplierEffectiveTimestamp in the fixture
+
+
+@pytest.mark.parametrize(
+    'now, multiplier',
+    [
+        (SPYX_SWITCH - 1, Decimal('1.0057321559499792')),
+        (SPYX_SWITCH, Decimal('1.007474126658766')),
+    ],
+)
+def test_item_applies_scaled_ui_multiplier(api, solana_rpc_replay, now, multiplier):
+    solana_rpc_replay('scaled_ui')
+    SolanaDefiApi._das_cache[SPYX] = {}  # no DAS metadata in the fixture
+    ctx = api._context(
+        SolanaRpc(api), datetime.fromtimestamp(now, timezone.utc), shared={}
+    )
+    (info,) = ctx.mints([SPYX]).values()
+    assert (info.decimals, info.token_program) == (8, SolanaApi.TOKEN_2022_PROGRAM_ID)
+    assert info.scaled_ui_multiplier == multiplier
+
+    balance = item(SPYX, 45865, AssetType.LIQUIDITY_POOL, ctx)
+    assert balance.balance_raw == 45865 * multiplier
+    assert balance.balance == 45865 * multiplier / 10**8
+    assert balance.raw == {
+        'mint': SPYX,
+        'amount': '45865',
+        'scaled_ui_multiplier': str(multiplier),
+    }
+    assert SPYX not in SolanaApi._mint_cache  # the multiplier is re-read per run
+
+
+def test_wallet_uses_rpc_scaled_ui_amount():
+    raw = _token_accounts((SPYX, 45865, 8))['result']['value'][0]
+    # The RPC (checked on mainnet) applies the multiplier in uiAmountString.
+    raw['account']['data']['parsed']['info']['tokenAmount'][
+        'uiAmountString'
+    ] = '0.00046207'
+    balance = SolanaApi()._parse_token_balance(raw)
+    assert balance.balance_raw == 46207
+    assert balance.balance == Decimal('0.00046207')

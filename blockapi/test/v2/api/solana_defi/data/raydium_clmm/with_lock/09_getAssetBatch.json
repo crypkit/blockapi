@@ -1,0 +1,160 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "mtxfsPta4LyngrCaS6vBmp7jxPwBZCr6a2mrRVpU6cP",
+   "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+   {
+    "interface": "FungibleToken",
+    "id": "mtxfsPta4LyngrCaS6vBmp7jxPwBZCr6a2mrRVpU6cP",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://gateway.irys.xyz/_YjPheIpQweKaoLeFXfcu1kfTH4JvpsVreCX2FzqFJU",
+     "files": [
+      {
+       "uri": "https://gateway.irys.xyz/8M9aOoqHr-L8b0OYUw-HKVd6_RtOB0MDkb2ucmWRxek",
+       "mime": "image/png"
+      }
+     ],
+     "metadata": {
+      "description": "",
+      "name": "Tether USDT",
+      "symbol": "USDT"
+     },
+     "links": {
+      "image": "https://gateway.irys.xyz/8M9aOoqHr-L8b0OYUw-HKVd6_RtOB0MDkb2ucmWRxek"
+     }
+    },
+    "authorities": [],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token"
+    },
+    "mutable": true,
+    "burnt": false,
+    "mint_extensions": {
+     "metadata": {
+      "uri": "https://gateway.irys.xyz/_YjPheIpQweKaoLeFXfcu1kfTH4JvpsVreCX2FzqFJU",
+      "mint": "mtxfsPta4LyngrCaS6vBmp7jxPwBZCr6a2mrRVpU6cP",
+      "name": "Tether USDT",
+      "symbol": "USDT",
+      "update_authority": "bosPviQb6jb96Rs7675DPfn5FJF4bqYo89ki1aGS9DE",
+      "additional_metadata": []
+     },
+     "metadata_pointer": {
+      "metadata_address": "mtxfsPta4LyngrCaS6vBmp7jxPwBZCr6a2mrRVpU6cP"
+     }
+    },
+    "token_info": {
+     "supply": 99999999694083034,
+     "decimals": 9,
+     "token_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "mint_authority": "bosPviQb6jb96Rs7675DPfn5FJF4bqYo89ki1aGS9DE"
+    }
+   },
+   {
+    "interface": "Custom",
+    "id": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg",
+     "files": [
+      {
+       "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg",
+       "mime": "image/svg+xml"
+      }
+     ],
+     "metadata": {
+      "name": "USDT",
+      "symbol": "USDT"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg"
+     },
+     "category": "image"
+    },
+    "authorities": [
+     {
+      "address": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token",
+     "owner": "2w4A1eGyjRutakyFdmVyBiLPf98qKxNTC2LpuwhaCruZ"
+    },
+    "supply": {
+     "print_max_supply": 0,
+     "print_current_supply": 0,
+     "edition_nonce": 255
+    },
+    "mutable": true,
+    "burnt": false,
+    "token_info": {
+     "supply": 3839902953261216,
+     "decimals": 6,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "mint_authority": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi",
+     "freeze_authority": "Q6XprfkF8RQQKoQVG33xT88H7wi8Uk1B1CC7YAs69Gi"
+    }
+   }
+  ]
+ }
+}

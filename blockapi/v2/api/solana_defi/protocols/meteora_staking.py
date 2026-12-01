@@ -50,13 +50,18 @@ class MeteoraStakingDecoder(Decoder):
     )
     program_ids = (PROGRAM,)
 
+    def pdas(self, owner, ctx):
+        return [escrow_address(owner)]
+
     def fetch(self, rpc, owner, ctx):
         escrow_pk = escrow_address(owner)
+        escrow = ctx.pda_accounts[escrow_pk]
         # An unstake created or withdrawn between the two calls makes the read
         # inconsistent; re-read once so a race does not fail the fetch.
-        for _ in range(2):
-            accounts = self._read(rpc, escrow_pk)
-            escrow = accounts.get(escrow_pk)
+        for attempt in range(2):
+            if attempt:
+                escrow = rpc.get_multiple_accounts([escrow_pk])[escrow_pk]
+            accounts = self._read(rpc, escrow_pk, escrow)
             unstaked = sum(
                 Reader(a.data, 104).u64() for a in accounts.values() if a is not escrow
             )
@@ -64,8 +69,7 @@ class MeteoraStakingDecoder(Decoder):
                 break
         return accounts
 
-    def _read(self, rpc, escrow_pk):
-        escrow = rpc.get_multiple_accounts([escrow_pk])[escrow_pk]
+    def _read(self, rpc, escrow_pk, escrow):
         if escrow is None:
             return {}
 

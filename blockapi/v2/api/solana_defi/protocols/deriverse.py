@@ -91,13 +91,25 @@ class DeriverseDecoder(Decoder):
         has_supported_portfolio=True,
     )
     program_ids = (PROGRAM,)
+    # Owners whose client account held LP in this process. The program version
+    # is a PDA seed, so a version bump makes the client PDA vanish: raise then
+    # instead of closing the positions.
+    _owners_with_lp: set[str] = set()
+
+    def pdas(self, owner, ctx):
+        return [client_primary_address(owner)]
 
     def fetch(self, rpc, owner, ctx):
         client_pk = client_primary_address(owner)
-        client = rpc.get_account(client_pk)
+        client = ctx.pda_accounts[client_pk]
         if client is None:
+            if owner in self._owners_with_lp:
+                raise DecoderLayoutError(
+                    f'{client_pk}: client account with LP vanished (version bump?)'
+                )
             return {}
         if lp_balances(client, owner):
+            self._owners_with_lp.add(owner)
             # Only a handful of instruments exist and the client account holds
             # just their ids, not the token ids their PDAs need.
             instruments = rpc.get_program_accounts(
