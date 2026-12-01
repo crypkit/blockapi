@@ -1,0 +1,35 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "Ke1HrPaCA3bMWAMPVZnf89MgCRckRwCGGuTictqcys3"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.4.2",
+    "slot": 476209790
+   },
+   "value": [
+    {
+     "data": [
+      "H9V7u7oW2psLcGR2psas+PkoiqC0dP8BcJmKoRAonSxHnC2ds+9vxbKY/OnNBMugaUUHhB8Kd9bzdRjOWT/Hbz68L2MavDqStl8vugEAAAAAXtCyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 2839680,
+     "owner": "refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht",
+     "rentEpoch": 18446744073709551615,
+     "space": 280
+    }
+   ]
+  },
+  "id": 1
+ }
+}

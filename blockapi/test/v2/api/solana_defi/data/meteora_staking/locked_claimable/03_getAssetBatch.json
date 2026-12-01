@@ -1,0 +1,82 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "interface": "FungibleToken",
+    "id": "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://assets.meteora.ag/met-token.json",
+     "files": [
+      {
+       "uri": "https://assets.meteora.ag/met-token.svg",
+       "mime": "image/svg+xml"
+      }
+     ],
+     "metadata": {
+      "description": "MET is the official token for Meteora.",
+      "name": "Meteora",
+      "symbol": "MET",
+      "token_standard": "Fungible"
+     },
+     "links": {
+      "image": "https://assets.meteora.ag/met-token.svg"
+     }
+    },
+    "authorities": [
+     {
+      "address": "EUBiwQD2quF7v65saSpG4BxpEfaWLgvs4hwyUiMNxYGJ",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token"
+    },
+    "mutable": true,
+    "burnt": false,
+    "token_info": {
+     "supply": 997722854582433,
+     "decimals": 6,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    }
+   }
+  ],
+  "id": 3
+ }
+}
