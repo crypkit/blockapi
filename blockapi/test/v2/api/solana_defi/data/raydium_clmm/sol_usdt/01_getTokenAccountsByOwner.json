@@ -1,0 +1,71 @@
+{
+ "method": "getTokenAccountsByOwner",
+ "params": [
+  "G1b5RP6sdXACjMFpJiQGLDVTTCNrym1ykeWjFsHksw8N",
+  {
+   "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "encoding": "base64",
+   "dataSlice": {
+    "offset": 0,
+    "length": 72
+   }
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476215859,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "31FBMM8houob4DpoWwR2Hjn1gtkw6V6VzXsw3SDVTBTy",
+     "account": {
+      "lamports": 2039280,
+      "data": [
+       "N5mMy/LQRYthXLzGsaNnxHSen+9zBmIuGxtYkQEgvJrfBdWAhZQB9WGP+dpPpntEge+5UXtM2gHBpupJso0CQzyXaAAAAAAA",
+       "base64"
+      ],
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 165
+     }
+    },
+    {
+     "pubkey": "8ptUmGDrJtYE6dJC9tp6rV2sjyUvt1LYR2ACgn8zv2N6",
+     "account": {
+      "lamports": 2039280,
+      "data": [
+       "zgEOYK/tsicXvWMZL1QUWj+WWjO7gtLHAp6yzh4ggmTfBdWAhZQB9WGP+dpPpntEge+5UXtM2gHBpupJso0CQwRffQAAAAAA",
+       "base64"
+      ],
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 165
+     }
+    },
+    {
+     "pubkey": "BXoCvh6BpcfTFBtJMSq1X8JYVFNDGqrKhczGkrHgMztm",
+     "account": {
+      "lamports": 2039280,
+      "data": [
+       "xvp6877brTo9ZfNqq8l0MbG75MLS9uDkfKYCA0UvXWHfBdWAhZQB9WGP+dpPpntEge+5UXtM2gHBpupJso0CQxduBAAAAAAA",
+       "base64"
+      ],
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 165
+     }
+    }
+   ]
+  },
+  "id": 1
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "5CqnBMcFyWPbLJksweKyJ6zFWeNGVwqjVMD69zLaBYBE",
+   "2Z1uDtK4pHtZhHti1a9dazfht7SdY8khbA2LGGNxnDkF",
+   "7h7hESc62mhfVrjsefA3WCQgyscYJCfSddE77DfeLszb",
+   "7cYnLSqAp4kkAyd17E3sbyh8MHeoeuVHg5EfT2ZkVtC4"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.4.2",
+    "slot": 476216068
+   },
+   "value": [
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "id": 3
+ }
+}
