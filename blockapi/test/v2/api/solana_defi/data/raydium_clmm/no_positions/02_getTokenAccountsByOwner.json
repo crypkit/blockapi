@@ -6,11 +6,7 @@
    "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
   },
   {
-   "encoding": "base64",
-   "dataSlice": {
-    "offset": 0,
-    "length": 72
-   }
+   "encoding": "jsonParsed"
   }
  ],
  "status": 200,
@@ -18,7 +14,7 @@
   "jsonrpc": "2.0",
   "result": {
    "context": {
-    "slot": 476216067,
+    "slot": 476241215,
     "apiVersion": "4.3.0-beta.2"
    },
    "value": []

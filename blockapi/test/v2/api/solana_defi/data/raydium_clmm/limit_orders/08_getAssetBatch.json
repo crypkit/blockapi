@@ -1,0 +1,172 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+   "So11111111111111111111111111111111111111112",
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "interface": "FungibleToken",
+    "id": "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://gateway.irys.xyz/4sg7BpZaMDgkqyosbasHe4ZxyEGfv5idYLKxbHA6WJmN",
+     "files": [
+      {
+       "uri": "https://gateway.irys.xyz/7Dbdj8EPHEmf3bmRGnZMdeYTbDcKy7qGwrpDuqVzeKii",
+       "mime": "image/jpeg"
+      }
+     ],
+     "metadata": {
+      "description": "Nullmask was launched on StonkFun.",
+      "name": "Nullmask",
+      "symbol": "MASK"
+     },
+     "links": {
+      "external_url": "https://nullmask.io/",
+      "image": "https://gateway.irys.xyz/7Dbdj8EPHEmf3bmRGnZMdeYTbDcKy7qGwrpDuqVzeKii"
+     },
+     "category": "image"
+    },
+    "authorities": [],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token"
+    },
+    "mutable": true,
+    "burnt": false,
+    "mint_extensions": {
+     "metadata": {
+      "uri": "https://gateway.irys.xyz/4sg7BpZaMDgkqyosbasHe4ZxyEGfv5idYLKxbHA6WJmN",
+      "mint": "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+      "name": "Nullmask",
+      "symbol": "MASK",
+      "update_authority": "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh",
+      "additional_metadata": []
+     },
+     "metadata_pointer": {
+      "metadata_address": "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7"
+     },
+     "transfer_fee_config": {
+      "withheld_amount": 0,
+      "newer_transfer_fee": {
+       "epoch": 1040,
+       "maximum_fee": 1000000000000000,
+       "transfer_fee_basis_points": 300
+      },
+      "older_transfer_fee": {
+       "epoch": 1040,
+       "maximum_fee": 1000000000000000,
+       "transfer_fee_basis_points": 300
+      },
+      "withdraw_withheld_authority": "5KXDF6QnqhBj72hDtJNkkpFaQVUfbFXNybMsp3DiK6tD",
+      "transfer_fee_config_authority": "WLHv2UAZm6z4KyaaELi5pjdbJh6RESMva1Rnn8pJVVh"
+     }
+    },
+    "token_info": {
+     "supply": 944075540010276,
+     "decimals": 6,
+     "token_program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    }
+   },
+   null,
+   {
+    "interface": "FungibleToken",
+    "id": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+    "content": {
+     "$schema": "https://schema.metaplex.com/nft1.0.json",
+     "json_uri": "https://arweave.net/cEDMVkvUHsXSckakyWWCQlMnG-SlWlXyFEGnLqCamug",
+     "files": [
+      {
+       "uri": "https://arweave.net/QSYqnmB7NYlB7n1R6rz935Y07dlRK0tIuKe2mof5Sho",
+       "mime": "image/png"
+      }
+     ],
+     "metadata": {
+      "description": "",
+      "name": "Zcash",
+      "symbol": "ZEC",
+      "token_standard": "Fungible"
+     },
+     "links": {
+      "image": "https://arweave.net/QSYqnmB7NYlB7n1R6rz935Y07dlRK0tIuKe2mof5Sho"
+     }
+    },
+    "authorities": [
+     {
+      "address": "FvULawNPGBbuwYus74ECaQoV1oH9Tk6XPN7VPN51NYds",
+      "scopes": [
+       "full"
+      ]
+     }
+    ],
+    "compression": {
+     "eligible": false,
+     "compressed": false,
+     "data_hash": "",
+     "creator_hash": "",
+     "asset_hash": "",
+     "tree": "",
+     "seq": 0,
+     "leaf_id": 0
+    },
+    "grouping": [],
+    "royalty": {
+     "royalty_model": "creators",
+     "target": null,
+     "percent": 0.0,
+     "basis_points": 0,
+     "primary_sale_happened": false,
+     "locked": false
+    },
+    "creators": [],
+    "ownership": {
+     "frozen": false,
+     "delegated": false,
+     "delegate": null,
+     "ownership_model": "token"
+    },
+    "mutable": true,
+    "burnt": false,
+    "token_info": {
+     "supply": 11159833317211,
+     "decimals": 8,
+     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "mint_authority": "FvULawNPGBbuwYus74ECaQoV1oH9Tk6XPN7VPN51NYds"
+    }
+   }
+  ],
+  "id": 8
+ }
+}

@@ -3,7 +3,8 @@
  "params": [
   [
    "BtuW9ZCvnDohNJNRAiZtnFwoPP8abwK6Me4KsNFWmTZ3",
-   "2QGZHVhgzzR9vouDRMKQzPC4r5sopcs4XpnePWGqEha4"
+   "2QGZHVhgzzR9vouDRMKQzPC4r5sopcs4XpnePWGqEha4",
+   "HyaepXQUtTHpe4BuX2PysYpctmkZDVAKNYuYwQ3XZ8Zv"
   ],
   {
    "encoding": "base64"
@@ -15,7 +16,7 @@
   "result": {
    "context": {
     "apiVersion": "4.4.2",
-    "slot": 476215997
+    "slot": 476241040
    },
    "value": [
     {
@@ -29,6 +30,7 @@
      "rentEpoch": 18446744073709551615,
      "space": 281
     },
+    null,
     null
    ]
   },

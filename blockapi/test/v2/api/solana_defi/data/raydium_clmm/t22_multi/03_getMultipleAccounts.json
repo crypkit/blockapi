@@ -11,7 +11,8 @@
    "3p9DsfsVJPotNqMhwUoNwLo159sAFMoKdsSMfJpsDoBu",
    "D5FBJUnDD7fVusyCaRtbVnWBGro4vZQrP4ZUzY9HuJmk",
    "8VCoL8bYNiugZWy9rb9isJWPNsAXfyoXTXHX5k4rhrXm",
-   "Gr84p9pDhc3euqgoNiFDw8SzRXPDEWpfkVUcqq9Ahad2"
+   "Gr84p9pDhc3euqgoNiFDw8SzRXPDEWpfkVUcqq9Ahad2",
+   "7mQtuvNwsH9b1d6okaPbdNqiSd8qWPdUZZR8fSdnofbE"
   ],
   {
    "encoding": "base64"
@@ -23,7 +24,7 @@
   "result": {
    "context": {
     "apiVersion": "4.4.2",
-    "slot": 476215774
+    "slot": 476240711
    },
    "value": [
     {
@@ -81,6 +82,7 @@
      "rentEpoch": 18446744073709551615,
      "space": 281
     },
+    null,
     null,
     null,
     null,
