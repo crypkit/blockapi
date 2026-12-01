@@ -14,7 +14,26 @@ Adding a protocol:
 
 from blockapi.v2.api.solana_defi.api import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import Decoder
+from blockapi.v2.api.solana_defi.protocols.deriverse import DeriverseDecoder
+from blockapi.v2.api.solana_defi.protocols.jupiter_governance import (
+    JupiterGovernanceDecoder,
+)
+from blockapi.v2.api.solana_defi.protocols.jupiter_limit_order import (
+    JupiterLimitOrderDecoder,
+)
+from blockapi.v2.api.solana_defi.protocols.kamino_lend import KaminoLendDecoder
+from blockapi.v2.api.solana_defi.protocols.loopscale import LoopscaleDecoder
+from blockapi.v2.api.solana_defi.protocols.meteora_staking import MeteoraStakingDecoder
+from blockapi.v2.api.solana_defi.protocols.raydium_clmm import RaydiumClmmDecoder
 
-DECODERS: list[Decoder] = []
+DECODERS: list[Decoder] = [
+    JupiterGovernanceDecoder(),
+    MeteoraStakingDecoder(),
+    KaminoLendDecoder(),
+    LoopscaleDecoder(),
+    RaydiumClmmDecoder(),
+    DeriverseDecoder(),
+    JupiterLimitOrderDecoder(),
+]
 
 SolanaDefiApi.decoders = DECODERS

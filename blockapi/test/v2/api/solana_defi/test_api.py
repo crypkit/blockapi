@@ -111,9 +111,21 @@ def test_rpc_error_propagates(api, requests_mock):
         api.fetch_pools(OWNER)
 
 
+def test_all_protocols_registered():
+    assert {d.protocol.protocol_id for d in DECODERS} == {
+        'sol_jupiter_gov',
+        'sol_meteora_stake',
+        'sol_kamino',
+        'sol_loopscale',
+        'sol_raydium',
+        'sol_deriverse',
+        'sol_jupiter_lo',
+    }
+
+
 def test_empty_decoders_return_empty_result_without_rpc(requests_mock):
-    assert DECODERS == []
     api = SolanaDefiApi()
+    api.decoders = []
     fetched = api.fetch_pools(OWNER)
     assert fetched.data == {'address': OWNER, 'rpc_calls': 0}
     assert api.parse_pools(fetched).data == []
