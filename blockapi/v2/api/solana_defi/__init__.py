@@ -41,16 +41,20 @@ from blockapi.v2.api.solana_defi.protocols.jupiter_limit_order import (
     JupiterLimitOrderDecoder,
 )
 from blockapi.v2.api.solana_defi.protocols.kamino_lend import KaminoLendDecoder
+from blockapi.v2.api.solana_defi.protocols.kamino_vaults import KaminoVaultsDecoder
 from blockapi.v2.api.solana_defi.protocols.loopscale import LoopscaleDecoder
 from blockapi.v2.api.solana_defi.protocols.meteora_staking import MeteoraStakingDecoder
+from blockapi.v2.api.solana_defi.protocols.raydium_amm import RaydiumAmmDecoder
 from blockapi.v2.api.solana_defi.protocols.raydium_clmm import RaydiumClmmDecoder
 
 DECODERS: list[Decoder] = [
     JupiterGovernanceDecoder(),
     MeteoraStakingDecoder(),
     KaminoLendDecoder(),
+    KaminoVaultsDecoder(),
     LoopscaleDecoder(),
     RaydiumClmmDecoder(),
+    RaydiumAmmDecoder(),
     DeriverseDecoder(),
     JupiterLimitOrderDecoder(),
 ]

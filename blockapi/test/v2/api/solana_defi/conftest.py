@@ -6,6 +6,7 @@ from requests_mock import ANY
 
 from blockapi.v2.api.solana import SolanaApi
 from blockapi.v2.api.solana_defi.protocols.deriverse import DeriverseDecoder
+from blockapi.v2.api.solana_defi.protocols.raydium_clmm import RaydiumClmmDecoder
 
 DATA_DIR = Path(__file__).parent / 'data'
 # Fetch ends with one getMultipleAccounts of the item mints and one getAssetBatch
@@ -22,6 +23,9 @@ def _reset_caches():
     SolanaApi._mint_cache = {}
     SolanaApi._token_accounts_cache = {}
     DeriverseDecoder._owners_with_lp = set()
+    RaydiumClmmDecoder._not_positions = {}
+    RaydiumClmmDecoder._ranges = {}
+    RaydiumClmmDecoder._spacing = {}
 
 
 @pytest.fixture(autouse=True)

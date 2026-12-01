@@ -128,8 +128,10 @@ def test_all_protocols_registered():
         'sol_jupiter_gov',
         'sol_meteora_stake',
         'sol_kamino',
+        'sol_kamino_vault',
         'sol_loopscale',
         'sol_raydium',
+        'sol_raydium_amm',
         'sol_deriverse',
         'sol_jupiter_lo',
     }
@@ -445,8 +447,13 @@ def test_wallet_drops_receipt_tokens_claimed_by_a_decoder(requests_mock, monkeyp
     assert gma == [[JUP_MINT, RECEIPT_MINT]]
 
 
-def test_registered_decoders_claim_nothing_yet():
-    assert SolanaApi.receipt_decoders == []
+def test_receipt_decoders_are_the_ones_that_claim_mints():
+    assert {d.protocol.protocol_id for d in SolanaApi.receipt_decoders} == {
+        'sol_kamino',
+        'sol_kamino_vault',
+        'sol_loopscale',
+        'sol_raydium_amm',
+    }
 
 
 def test_token_accounts_are_reused_from_the_wallet_fetch(requests_mock, monkeypatch):
