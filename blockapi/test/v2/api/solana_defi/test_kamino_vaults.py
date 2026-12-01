@@ -1,12 +1,10 @@
 import base64
 from datetime import datetime, timezone
 
-import attr
 import pytest
 
-from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
-from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi import SolanaDefiApi
+from blockapi.v2.api.solana_defi.api import _decode
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.kamino_vaults import (
     FARMS,
@@ -21,8 +19,6 @@ EMPTY_OWNER = 'gCr8vd8Dtc2QsumFZf21EdeqA6zmKRSd994aSBE3nDF'
 FETCHED_AT = datetime.fromtimestamp(1796145640, timezone.utc)  # recording time
 VAULT = 'A2wsxhA7pF4B2UKVfXocb6TAAP9ipfPJam6oMKgDE5BK'
 SHARES_MINT = 'DCqyVY1SFCwq8unnexv9pjujVAC7jsmjfoUWBrNLvbY'
-# The shares mint's authority, PDA(['authority', VAULT]).
-VAULT_AUTHORITY = 'A8dytfD3E8niG872SJYhwuXV5xmTyozzFKYzhn3zL2wG'
 PYUSD = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'
 STAKED, DEPOSITED = AssetType.STAKED, AssetType.DEPOSITED
 
@@ -51,8 +47,9 @@ def amounts(pool):
 
 
 def test_staked_and_wallet_shares(api, fetched):
-    # farm users, 2x token accounts, wallet mints, farm, vault, reserves
-    assert fetched.data['rpc_calls'] == 7 + PREFETCH_CALLS
+    # 2x token accounts, wallet mints, vault catalog (hourly), farm users, farm,
+    # vault, reserves
+    assert fetched.data['rpc_calls'] == 8
     (pool,) = api.parse_pools(fetched).data
 
     assert pool.pool_info.pool_id == VAULT
@@ -67,16 +64,8 @@ def test_staked_and_wallet_shares(api, fetched):
 def test_wallet_without_vault_positions(api, solana_rpc_replay):
     solana_rpc_replay('kamino_vaults/empty')
     fetched = api.fetch_pools(EMPTY_OWNER)
-    assert fetched.data['rpc_calls'] == 4  # farm users, token accounts, mints
+    assert fetched.data['rpc_calls'] == 5  # receipt check (4), farm users
     assert api.parse_pools(fetched).data == []
-
-
-def test_claims_shares_by_vault_authority():
-    decoder = KaminoVaultsDecoder()
-    shares = MintInfo(6, SolanaApi.TOKEN_PROGRAM_ID, VAULT_AUTHORITY)
-    assert decoder.claims_mint(SHARES_MINT, shares)
-    assert not decoder.claims_mint(PYUSD, attr.evolve(shares, mint_authority=OWNER))
-    assert not decoder.claims_mint(SHARES_MINT, attr.evolve(shares, decimals=0))
 
 
 def _patch(fetched, pk, offset, value: bytes, key='sol_kamino_vault'):
@@ -99,3 +88,24 @@ def test_layout_change_raises(api, fetched):
     _patch(fetched, VAULT, 0, b'\0', key='shared')
     with pytest.raises(DecoderLayoutError):
         api.parse_pools(fetched)
+
+
+def test_missing_vault_behind_a_farm_raises(api, fetched):
+    """A farm staking known kVault shares whose vault does not read back must
+    fail the decoder, not look like a withdrawn stake."""
+    ctx = api._context(None, FETCHED_AT, shared=_decode(fetched.extra['shared']))
+    del ctx.shared[VAULT]
+    users = list(_decode(fetched.extra['sol_kamino_vault']).values())
+
+    class Rpc:
+        def get_program_accounts(self, program, filters):
+            return users
+
+        def index(self, program, disc, offset):
+            return {SHARES_MINT: VAULT}
+
+        def get_multiple_accounts(self, pks):
+            return {pk: None for pk in pks}
+
+    with pytest.raises(DecoderLayoutError, match='not fetched'):
+        KaminoVaultsDecoder().fetch(Rpc(), OWNER, ctx)

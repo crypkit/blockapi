@@ -1,13 +1,9 @@
-import json
 from base64 import b64decode, b64encode
 from datetime import datetime, timezone
 from decimal import Decimal
-from pathlib import Path
 
 import pytest
-from requests_mock import ANY
 
-from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS, _key
 from blockapi.v2.api.solana_defi import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.meteora_staking import (
@@ -75,7 +71,7 @@ def amounts(pool):
 )
 def test_positions(api, solana_rpc_replay, case, owner, rpc_calls, expected):
     fetched = fetch(api, solana_rpc_replay, case, owner)
-    assert fetched.data['rpc_calls'] == rpc_calls + PREFETCH_CALLS
+    assert fetched.data['rpc_calls'] == rpc_calls
 
     (pool,) = api.parse_pools(fetched).data
     assert pool.pool_info.pool_id == escrow_address(owner)
@@ -133,33 +129,3 @@ def test_unstake_discriminator_change_raises(api, solana_rpc_replay):
     _tamper(fetched, unstake, lambda d: 'A' + d[1:])
     with pytest.raises(DecoderLayoutError, match='discriminator'):
         api.parse_pools(fetched)
-
-
-def test_unstake_race_is_reread_once(api, requests_mock):
-    """First gPA misses an unstake (race), the re-read is consistent."""
-    data = Path(__file__).parent / 'data' / 'meteora_staking' / 'locked_claimable'
-    records = {}
-    for path in data.glob('*.json'):
-        record = json.loads(path.read_text())
-        records[_key(record['method'], record['params'])] = record['response']
-    (full,) = (r for k, r in records.items() if 'getProgramAccounts' in k)
-    partial = json.loads(json.dumps(full))
-    partial['result']['value'] = partial['result']['value'][1:]
-    gpa = [partial, full]
-
-    def respond(request, context):
-        body = request.json()
-        if body['method'] == 'getProgramAccounts':
-            return gpa.pop(0)
-        return records[_key(body['method'], body['params'])]
-
-    requests_mock.post(ANY, json=respond)
-    fetched = api.fetch_pools(LOCKED_CLAIMABLE)
-    fetched.time = RECORDED_AT
-
-    assert fetched.data['rpc_calls'] == 4 + PREFETCH_CALLS  # (gMA + gPA) twice
-    (pool,) = api.parse_pools(fetched).data
-    assert amounts(pool) == {
-        AssetType.LOCKED: Decimal('5002.560842'),
-        AssetType.CLAIMABLE: 5000,
-    }

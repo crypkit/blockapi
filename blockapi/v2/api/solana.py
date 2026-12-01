@@ -160,14 +160,12 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     _das_cache: dict[str, dict] = {}
     # Mints without a ScaledUiAmount extension (its multiplier changes over time).
     # The mint authority is cached too: stable for the program-owned receipt mints
-    # `claims_mint` matches on.
+    # the DeFi decoders match on.
     _mint_cache: dict[str, MintInfo] = {}
-    # address -> (monotonic time, both getTokenAccountsByOwner responses), so the
-    # DeFi decoders reuse the wallet read of the same sync.
-    _token_accounts_cache: dict[str, tuple[float, tuple[dict, dict]]] = {}
-    # Registered by solana_defi: decoders that convert wallet receipt tokens
-    # (`claims_mint`); the wallet drops those tokens so they are not counted twice.
-    receipt_decoders: list = []
+    # (RPC url, address) -> (monotonic time, both getTokenAccountsByOwner
+    # responses), so SolanaDefiApi reuses the wallet read of the same sync: the
+    # chaingate pipelines call the two apis separately, with the address only.
+    _token_accounts_cache: dict[tuple[str, str], tuple[float, tuple[dict, dict]]] = {}
 
     # ── Initialization ─────────────────────────────────────────
 
@@ -176,10 +174,15 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         base_url: Optional[str] = None,
         include_nfts: bool = False,
         sleep_provider: ISleepProvider = None,
+        receipt_decoders: Optional[list] = None,
     ):
         super().__init__(base_url, sleep_provider=sleep_provider)
         self.include_nfts = include_nfts
         self._request_id = 0
+        # solana_defi decoders whose receipt tokens (LP, kTokens, vault shares)
+        # the wallet drops, as they report them as positions. Pass them only
+        # where their pools are fetched too; None keeps every token.
+        self.receipt_decoders = receipt_decoders or []
 
     # ── Balance API ────────────────────────────────────────────
 
@@ -271,7 +274,8 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         """Both programs' jsonParsed token accounts, reused for up to 60 s."""
         cache = SolanaApi._token_accounts_cache
         now = time.monotonic()
-        cached = cache.get(address)
+        key = (self.base_url, address)
+        cached = cache.get(key)
         if not fresh and cached and now - cached[0] < self.TOKEN_ACCOUNTS_TTL_SECONDS:
             return cached[1]
 
@@ -286,7 +290,7 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         for key, (stored_at, _) in list(cache.items()):
             if now - stored_at >= self.TOKEN_ACCOUNTS_TTL_SECONDS:
                 cache.pop(key, None)
-        cache[address] = (now, responses)
+        cache[key] = (now, responses)
         return responses
 
     def _fetch_mints(
@@ -295,7 +299,8 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         now: datetime,
         retry: Optional[_HeliusRetry] = None,
     ) -> dict[str, MintInfo]:
-        """MintInfo per mint: one getMultipleAccounts per 100 mints not cached."""
+        """MintInfo per mint: one getMultipleAccounts per 100 mints not cached.
+        Mints that cannot be parsed are logged and left out."""
         mints = list(dict.fromkeys(mints))
         out = {m: self._mint_cache[m] for m in mints if m in self._mint_cache}
         missing = [m for m in mints if m not in out]
@@ -305,7 +310,11 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
                 'getMultipleAccounts', [chunk, {'encoding': 'base64'}], retry=retry
             )
             for mint, value in zip(chunk, response['result']['value']):
-                out[mint] = info = parse_mint(mint, value, now)
+                try:
+                    out[mint] = info = parse_mint(mint, value, now)
+                except ApiException as e:
+                    logger.warning('Solana mint %s not readable: %s', mint, e)
+                    continue
                 if info.scaled_ui_multiplier is None:
                     self._mint_cache[mint] = info
         return out
@@ -313,25 +322,49 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     def _receipt_mints(
         self, *token_responses: dict, retry: Optional[_HeliusRetry] = None
     ) -> list[str]:
-        """Wallet mints a DeFi decoder converts into its own positions."""
+        """Wallet mints a `receipt_decoders` decoder converts into positions."""
         if not self.receipt_decoders:
             return []
+        held = self.fungible_tokens(
+            a for r in token_responses for a in r.get('result', {}).get('value', [])
+        )
+        if not held:
+            return []
+        # solana_defi imports this module, so its rpc wrapper is imported here.
+        from blockapi.v2.api.solana_defi.rpc import SolanaRpc
+
+        now = datetime.now(timezone.utc)
+        infos = self._fetch_mints((m for _, m, _ in held), now, retry=retry)
+        rpc = SolanaRpc(self)
+        return sorted(
+            set().union(
+                *(
+                    d.receipt_mints(rpc, infos)
+                    for d in self.receipt_decoders
+                    if d.receipt_mints
+                )
+            )
+        )
+
+    @classmethod
+    def fungible_tokens(
+        cls, token_accounts: Iterable[dict]
+    ) -> list[tuple[str, str, int]]:
+        """(token account, mint, raw amount) of the non-zero tokens with decimals >
+        0: the only ones a DeFi decoder may claim as receipts."""
         # shortcut: receipt tokens are fungible, so NFTs (decimals 0) are not read;
         # revisit if a protocol issues 0-decimal receipts.
-        mints = [
-            info['mint']
-            for response in token_responses
-            for account in response.get('result', {}).get('value', [])
-            if (info := self._extract_token_info(account)).get('mint')
-            and int(info.get('tokenAmount', {}).get('amount', 0)) > 0
-            and int(info.get('tokenAmount', {}).get('decimals', 0)) > 0
-        ]
-        infos = self._fetch_mints(mints, datetime.now(timezone.utc), retry=retry)
-        return sorted(
-            mint
-            for mint, info in infos.items()
-            if any(d.claims_mint(mint, info) for d in self.receipt_decoders)
-        )
+        held = []
+        for account in token_accounts:
+            info = cls._extract_token_info(account)
+            amount = info.get('tokenAmount', {})
+            if (
+                info.get('mint')
+                and int(amount.get('amount', 0)) > 0
+                and int(amount.get('decimals', 0)) > 0
+            ):
+                held.append((account['pubkey'], info['mint'], int(amount['amount'])))
+        return held
 
     def _collect_mint_addresses(self, *token_responses: dict) -> list[str]:
         """Collect mint addresses from token account responses."""

@@ -64,11 +64,6 @@ class Reader:
         return self
 
 
-def fraction_u68f60(raw: int) -> Decimal:
-    """Kamino `Sf`/BigFraction: integer with 60 fractional bits."""
-    return Decimal(raw) / (1 << 60)
-
-
 def pod_decimal_1e18(data: bytes) -> Decimal:
     """Loopscale PodDecimal: 24-byte little-endian integer scaled by 1e18."""
     if len(data) != 24:

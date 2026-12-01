@@ -9,15 +9,12 @@ Trigger v2 is not covered: its orders live off-chain and funds sit in a
 Privy-managed custodial vault that only an authenticated per-user API reveals.
 """
 
-import attr
-
 from blockapi.v2.api.solana_defi.base import (
     Decoder,
     DecoderContext,
     DecoderLayoutError,
     RawAccount,
     expect,
-    item,
     make_pool,
 )
 from blockapi.v2.api.solana_defi.layout import Reader
@@ -49,7 +46,6 @@ class JupiterLimitOrderDecoder(Decoder):
         site_url='https://jup.ag/limit',
         has_supported_portfolio=True,
     )
-    program_ids = (TRIGGER_PROGRAM, LEGACY_PROGRAM)
 
     def fetch(
         self, rpc: SolanaRpc, owner: str, ctx: DecoderContext
@@ -75,18 +71,12 @@ class JupiterLimitOrderDecoder(Decoder):
             making, taking = r.at(making_at).u64(), r.at(taking_at).u64()
             if maker != owner:
                 raise DecoderLayoutError(f'{pk}: maker {maker} != {owner}')
-            if not making:
-                continue
-
-            deposit = item(input_mint, making, AssetType.DEPOSITED, ctx)
-            # Expected output is informational only, never counted as value.
-            deposit = attr.evolve(
-                deposit,
-                raw={
-                    **deposit.raw,
-                    'output_mint': output_mint,
-                    'taking_amount': str(taking),
-                },
+            pools += make_pool(
+                self.protocol,
+                pk,
+                name,
+                {(input_mint, AssetType.DEPOSITED): making},
+                # Expected output is informational only, never counted as value.
+                raw={'output_mint': output_mint, 'taking_amount': str(taking)},
             )
-            pools.append(make_pool(self.protocol, pk, name, [deposit]))
         return pools

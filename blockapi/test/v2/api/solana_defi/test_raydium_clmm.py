@@ -34,7 +34,7 @@ from blockapi.v2.api.solana_defi.protocols.raydium_clmm import (
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc
 from blockapi.v2.models import AssetType, Blockchain, Coin
 
-from .conftest import DATA_DIR, PREFETCH_CALLS
+from .conftest import DATA_DIR
 
 NO_MINT = '11111111111111111111111111111111'
 # Random public wallets found through CLMM / lock program accounts.
@@ -59,14 +59,6 @@ SETTLE_SIMULATION = {
 SIMULATION = json.loads((DATA_DIR / 'raydium_clmm' / 'simulation.json').read_text())
 
 
-@pytest.fixture(autouse=True)
-def _decoder_caches():
-    yield
-    RaydiumClmmDecoder._not_positions = {}
-    RaydiumClmmDecoder._ranges = {}
-    RaydiumClmmDecoder._spacing = {}
-
-
 @pytest.fixture
 def api():
     api = SolanaDefiApi()
@@ -81,6 +73,25 @@ def fetch(api, solana_rpc_replay):
         return api.fetch_pools(WALLETS[label])
 
     return fetch
+
+
+def _accounts(fetched):
+    return fetched.extra['sol_raydium']
+
+
+def _same_slot(fetched, pk):
+    """The key of pk's copy read with the positions (`pk@slot`)."""
+    (key,) = [k for k in _accounts(fetched) if k.startswith(f'{pk}@')]
+    return key
+
+
+def _position(fetched):
+    (pk,) = [
+        pk
+        for pk, a in _accounts(fetched).items()
+        if '@' not in pk and a['owner'] == CLMM
+    ]
+    return _accounts(fetched)[pk]
 
 
 def _amounts(pool):
@@ -106,16 +117,16 @@ def _expected(sim, pool_data):
 )
 def test_positions_match_program_simulation(api, fetch, label):
     fetched = fetch(label)
-    assert fetched.data['rpc_calls'] <= 5 + PREFETCH_CALLS
-    positions = [pk for pk in fetched.extra['sol_raydium'] if pk in SIMULATION]
+    assert fetched.data['rpc_calls'] <= 5
+    positions = [pk for pk in _accounts(fetched) if pk in SIMULATION]
     assert positions
 
     for pk in positions:
         sim = SIMULATION[pk]
-        position = base64.b64decode(fetched.extra['sol_raydium'][pk]['data'])
+        position = base64.b64decode(_accounts(fetched)[pk]['data'])
         pool_id = Reader(position, 41).pubkey()
         same_state = copy.deepcopy(fetched)
-        same_state.extra['shared'][pool_id]['data'] = sim['pool_after']
+        _accounts(same_state)[_same_slot(fetched, pool_id)]['data'] = sim['pool_after']
         (pool,) = [
             p for p in api.parse_pools(same_state).data if p.pool_info.pool_id == pk
         ]
@@ -178,15 +189,15 @@ def test_nfts_without_positions_are_not_derived_again(api, fetch):
 def test_second_run_reads_only_pdas_and_fresh_state(api, fetch):
     first = fetch('sol_usdt')  # every NFT of this wallet is a position
     second = api.fetch_pools(WALLETS['sol_usdt'])
-    # token accounts, pool spacings, mints and DAS are cached in the process
-    assert second.data['rpc_calls'] == 2
-    assert first.data['rpc_calls'] == 3 + 2 + PREFETCH_CALLS
+    # token accounts are cached (60 s); PDAs, pool spacings and fresh state
+    assert second.data['rpc_calls'] == 3
+    assert first.data['rpc_calls'] == 2 + 3
     assert len(api.parse_pools(second).data) == 3
 
 
 def test_layout_change_raises(api, fetch):
     fetched = fetch('zero_sol')
-    (account,) = fetched.extra['sol_raydium'].values()
+    account = _position(fetched)
     account['data'] = base64.b64encode(
         base64.b64decode(account['data']) + b'\0'
     ).decode()
@@ -196,9 +207,9 @@ def test_layout_change_raises(api, fetch):
 
 def test_missing_tick_array_raises(api, fetch):
     fetched = fetch('zero_sol')
-    shared = fetched.extra['shared']
-    tick_arrays = [pk for pk, a in shared.items() if len(a['data']) > 10000]
-    del shared[tick_arrays[0]]
+    accounts = _accounts(fetched)
+    tick_arrays = [pk for pk, a in accounts.items() if len(a['data']) > 10000]
+    del accounts[tick_arrays[0]]
     with pytest.raises(DecoderLayoutError):
         api.parse_pools(fetched)
 
@@ -217,16 +228,17 @@ def test_sqrt_price_at_tick(tick, expected):
 
 def test_pool_read_at_another_slot_raises(api, fetch):
     fetched = fetch('zero_sol')
-    (position,) = fetched.extra['sol_raydium'].values()
-    pool_id = Reader(base64.b64decode(position['data']), 41).pubkey()
-    fetched.extra['shared'][pool_id]['slot'] += 1
+    pool_id = Reader(base64.b64decode(_position(fetched)['data']), 41).pubkey()
+    key = _same_slot(fetched, pool_id)
+    pool = _accounts(fetched).pop(key)
+    _accounts(fetched)[f'{pool_id}@{pool["slot"] + 1}'] = pool
     with pytest.raises(DecoderLayoutError, match='another slot'):
         api.parse_pools(fetched)
 
 
 def test_implausible_accrued_amount_raises(api, fetch):
     fetched = fetch('zero_sol')
-    (account,) = fetched.extra['sol_raydium'].values()
+    account = _position(fetched)
     data = bytearray(base64.b64decode(account['data']))
     last = int.from_bytes(data[97:113], 'little')  # fee_growth_inside_0_last
     data[97:113] = ((last + (1 << 127)) % (1 << 128)).to_bytes(16, 'little')
@@ -316,7 +328,7 @@ def test_more_than_100_keys_are_read_in_whole_groups():
         now=datetime.now(timezone.utc),
         shared={},
         coin=coin,
-        mints=lambda wanted: {m: info for m in wanted},
+        mints=lambda wanted, strict=True: {m: info for m in wanted},
         token_accounts=lambda _: tokens,
         pda_accounts={
             **positions,
@@ -339,7 +351,7 @@ def test_more_than_100_keys_are_read_in_whole_groups():
 def test_limit_orders_match_program_settle(api, fetch):
     fetched = fetch('limit_orders')
     # 2 token accounts (shared), PDAs (shared), orders gPA, spacing, fresh state
-    assert fetched.data['rpc_calls'] == 6 + PREFETCH_CALLS
+    assert fetched.data['rpc_calls'] == 6
     pools = {p.pool_info.pool_id: p for p in api.parse_pools(fetched).data}
 
     assert len(pools) >= 3
@@ -354,8 +366,9 @@ def test_limit_orders_match_program_settle(api, fetch):
 
 
 def _order_mints(fetched, pk):
-    data = base64.b64decode(fetched.extra['sol_raydium'][pk]['data'])
-    pool = base64.b64decode(fetched.extra['shared'][Reader(data, 8).pubkey()]['data'])
+    data = base64.b64decode(_accounts(fetched)[pk]['data'])
+    pool_key = _same_slot(fetched, Reader(data, 8).pubkey())
+    pool = base64.b64decode(_accounts(fetched)[pool_key]['data'])
     mints = Reader(pool, 73).pubkey(), Reader(pool, 105).pubkey()
     return mints if data[76] else mints[::-1]
 

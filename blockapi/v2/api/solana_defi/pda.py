@@ -34,28 +34,6 @@ def find_program_address(seeds: list[bytes], program: str) -> tuple[str, int]:
     raise ValueError('no program address found')
 
 
-def create_with_seed(base: str, seed: str, program: str) -> str:
-    return _b58(
-        hashlib.sha256(
-            base58.b58decode(base) + seed.encode() + base58.b58decode(program)
-        ).digest()
-    )
-
-
 def anchor_discriminator(kind: str, name: str) -> bytes:
     """kind is 'account' or 'global' (instructions)."""
     return hashlib.sha256(f'{kind}:{name}'.encode()).digest()[:8]
-
-
-ASSOCIATED_TOKEN_PROGRAM_ID = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'
-
-
-def associated_token_address(owner: str, mint: str, token_program: str) -> str:
-    return find_program_address(
-        [
-            base58.b58decode(owner),
-            base58.b58decode(token_program),
-            base58.b58decode(mint),
-        ],
-        ASSOCIATED_TOKEN_PROGRAM_ID,
-    )[0]

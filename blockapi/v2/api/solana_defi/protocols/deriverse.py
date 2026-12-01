@@ -5,7 +5,9 @@ account, so wallet scanners never see it. The program is closed-source, not
 Anchor and has no IDL: the layouts are ported from npm `@deriverse/kit@1.0.77`
 (`dist/structure_models.js`, `engine/account-helpers.js`). Every account
 starts with `u32 tag, u32 version` instead of a discriminator, and the version
-is part of every PDA seed, so a program version bump moves all accounts.
+is part of every PDA seed, so a program version bump moves all accounts: the
+root PDA of the next version must not exist (else the decoder fails, instead of
+reporting a moved client account as no LP).
 """
 
 import struct
@@ -17,7 +19,6 @@ from blockapi.v2.api.solana_defi.base import (
     Decoder,
     DecoderLayoutError,
     expect,
-    item,
     make_pool,
 )
 from blockapi.v2.api.solana_defi.layout import Reader
@@ -28,6 +29,7 @@ from blockapi.v2.models import AssetType, Protocol
 PROGRAM = 'DRVSpZ2YUYYKgZP8XtLhAGtT1zYSCKzeHfb4DgRnrgqD'
 VERSION = 1
 
+TAG_ROOT = 2
 TAG_INSTRUMENT = 7
 INSTRUMENT_SIZE = 2344
 TAG_CLIENT_PRIMARY = 31
@@ -44,6 +46,15 @@ def client_primary_address(owner: str) -> str:
     # Seeds put the version first; account data puts the tag first.
     seed = struct.pack('<II', VERSION, TAG_CLIENT_PRIMARY)
     return find_program_address([seed, base58.b58decode(owner)], PROGRAM)[0]
+
+
+def root_address(version: int) -> str:
+    authority = find_program_address([b'ndxnt'], PROGRAM)[0]
+    seed = struct.pack('<II', version, TAG_ROOT)
+    return find_program_address([seed, base58.b58decode(authority)], PROGRAM)[0]
+
+
+ROOT, NEXT_ROOT = root_address(VERSION), root_address(VERSION + 1)
 
 
 def lp_balances(client, owner: str) -> Counter:
@@ -90,26 +101,21 @@ class DeriverseDecoder(Decoder):
         user_deposit=0,
         has_supported_portfolio=True,
     )
-    program_ids = (PROGRAM,)
-    # Owners whose client account held LP in this process. The program version
-    # is a PDA seed, so a version bump makes the client PDA vanish: raise then
-    # instead of closing the positions.
-    _owners_with_lp: set[str] = set()
+    always_on = True
 
     def pdas(self, owner, ctx):
-        return [client_primary_address(owner)]
+        return [client_primary_address(owner), ROOT, NEXT_ROOT]
 
     def fetch(self, rpc, owner, ctx):
+        root, next_root = ctx.pda_accounts[ROOT], ctx.pda_accounts[NEXT_ROOT]
+        if root is None or next_root is not None:
+            raise DecoderLayoutError(f'Deriverse program is not at version {VERSION}')
+        expect(root, _tag(TAG_ROOT), None)
         client_pk = client_primary_address(owner)
         client = ctx.pda_accounts[client_pk]
         if client is None:
-            if owner in self._owners_with_lp:
-                raise DecoderLayoutError(
-                    f'{client_pk}: client account with LP vanished (version bump?)'
-                )
             return {}
         if lp_balances(client, owner):
-            self._owners_with_lp.add(owner)
             # Only a handful of instruments exist and the client account holds
             # just their ids, not the token ids their PDAs need.
             instruments = rpc.get_program_accounts(
@@ -155,13 +161,16 @@ class DeriverseDecoder(Decoder):
                 )
 
             amounts = lp_amounts(lp, asset_tokens, crncy_tokens, supply, pool_fees)
-            items = [
-                item(mint, amount, AssetType.LIQUIDITY_POOL, ctx)
-                for mint, amount in zip((asset_mint, crncy_mint), amounts)
-                if amount > 0
-            ]
-            if items:
+            if max(amounts) > 0:
                 name = f'{ctx.coin(asset_mint).symbol}/{ctx.coin(crncy_mint).symbol}'
                 # One client account holds every LP; the instrument tells them apart.
-                pools.append(make_pool(self.protocol, instrument.pubkey, name, items))
+                pools += make_pool(
+                    self.protocol,
+                    instrument.pubkey,
+                    name,
+                    {
+                        (asset_mint, AssetType.LIQUIDITY_POOL): amounts[0],
+                        (crncy_mint, AssetType.LIQUIDITY_POOL): amounts[1],
+                    },
+                )
         return pools

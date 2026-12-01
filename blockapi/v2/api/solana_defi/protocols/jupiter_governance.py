@@ -4,8 +4,6 @@ ASR rewards are out of scope: unclaimed ASR sits in an off-chain Merkle
 distributor and needs Jupiter's proof, so plain RPC cannot read it.
 """
 
-from typing import Optional
-
 import base58
 
 from blockapi.v2.api.solana_defi.base import (
@@ -14,7 +12,6 @@ from blockapi.v2.api.solana_defi.base import (
     DecoderLayoutError,
     RawAccount,
     expect,
-    item,
     make_pool,
 )
 from blockapi.v2.api.solana_defi.layout import Reader
@@ -47,7 +44,7 @@ class JupiterGovernanceDecoder(Decoder):
         site_url='https://vote.jup.ag',
         has_supported_portfolio=True,
     )
-    program_ids = (PROGRAM,)
+    always_on = True
 
     def pdas(self, owner: str, ctx: DecoderContext) -> list[str]:
         return [escrow_address(owner)]
@@ -55,13 +52,20 @@ class JupiterGovernanceDecoder(Decoder):
     def fetch(
         self, rpc: SolanaRpc, owner: str, ctx: DecoderContext
     ) -> dict[str, RawAccount]:
+        # A partial unstake opened or closed between the escrow and the gPA read
+        # fails the sum check in parse: incomplete for this run only.
         pk = escrow_address(owner)
-        accounts = _read(rpc, owner, pk, ctx.pda_accounts[pk])
-        if not _consistent(accounts, pk, owner):
-            # A partial unstake opened or closed between the two calls; parse
-            # stays strict, so read once more instead of failing the fetch.
-            escrow = rpc.get_multiple_accounts([pk])[pk]
-            accounts = _read(rpc, owner, pk, escrow)
+        escrow = ctx.pda_accounts[pk]
+        if escrow is None:
+            return {}
+        accounts = {pk: escrow}
+        if _escrow(escrow, owner)['partial_amount']:
+            # Partial unstakes are keypair accounts (not PDAs) with a variable-size
+            # memo.
+            partials = rpc.get_program_accounts(
+                PROGRAM, [memcmp(0, PARTIAL_DISC), memcmp(8, pk)]
+            )
+            accounts.update((a.pubkey, a) for a in partials)
         return accounts
 
     def parse(
@@ -101,42 +105,14 @@ class JupiterGovernanceDecoder(Decoder):
                 f' != escrow.partial_unstaking_amount {escrow["partial_amount"]}'
             )
 
-        items = [
-            item(JUP_MINT, amount, asset_type, ctx)
-            for asset_type, amount in amounts.items()
-            if amount > 0
-        ]
-        if not items:
-            return []
-        # The position is fully unlocked once the last cooldown has expired.
-        locked_until = max(unlocks) if unlocks else None
-        return [
-            make_pool(
-                self.protocol, pk, 'JUP Staking', items, locked_until=locked_until
-            )
-        ]
-
-
-def _read(
-    rpc: SolanaRpc, owner: str, pk: str, escrow: Optional[RawAccount]
-) -> dict[str, RawAccount]:
-    if escrow is None:
-        return {}
-    accounts = {pk: escrow}
-    if _escrow(escrow, owner)['partial_amount']:
-        # Partial unstakes are keypair accounts (not PDAs) with a variable-size memo.
-        partials = rpc.get_program_accounts(
-            PROGRAM, [memcmp(0, PARTIAL_DISC), memcmp(8, pk)]
+        return make_pool(
+            self.protocol,
+            pk,
+            'JUP Staking',
+            {(JUP_MINT, t): amount for t, amount in amounts.items()},
+            # The position is fully unlocked once the last cooldown has expired.
+            locked_until=max(unlocks) if unlocks else None,
         )
-        accounts.update((a.pubkey, a) for a in partials)
-    return accounts
-
-
-def _consistent(accounts: dict[str, RawAccount], pk: str, owner: str) -> bool:
-    if pk not in accounts:
-        return True
-    partial_sum = sum(amount for amount, _ in _partials(accounts, pk))
-    return partial_sum == _escrow(accounts[pk], owner)['partial_amount']
 
 
 def _partials(accounts: dict[str, RawAccount], pk: str) -> list[tuple[int, int]]:

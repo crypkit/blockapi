@@ -3,7 +3,6 @@ from decimal import Decimal
 
 import pytest
 
-from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.jupiter_limit_order import (
@@ -39,7 +38,7 @@ def _patch(fetched, order, patch):
 
 
 def test_orders_of_both_programs(api, fetched):
-    assert fetched.data['rpc_calls'] == 2 + PREFETCH_CALLS
+    assert fetched.data['rpc_calls'] == 2
     pools = {p.pool_info.pool_id: p for p in api.parse_pools(fetched).data}
 
     # 5 Trigger v1 + 1 legacy orders, all matched lite-api.jup.ag trigger/v1

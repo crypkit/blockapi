@@ -14,12 +14,11 @@ from blockapi.v2.api.solana_defi.base import (
     Decoder,
     DecoderLayoutError,
     expect,
-    item,
     make_pool,
 )
 from blockapi.v2.api.solana_defi.layout import Reader
 from blockapi.v2.api.solana_defi.pda import find_program_address
-from blockapi.v2.api.solana_defi.rpc import data_size, memcmp
+from blockapi.v2.api.solana_defi.rpc import memcmp
 from blockapi.v2.models import AssetType, Protocol
 
 PROGRAM = 'refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht'
@@ -48,28 +47,16 @@ class MeteoraStakingDecoder(Decoder):
         user_deposit=0,
         has_supported_portfolio=True,
     )
-    program_ids = (PROGRAM,)
+    always_on = True
 
     def pdas(self, owner, ctx):
         return [escrow_address(owner)]
 
     def fetch(self, rpc, owner, ctx):
+        # An unstake created or withdrawn between the escrow and the gPA read fails
+        # the sum check in parse: incomplete for this run only.
         escrow_pk = escrow_address(owner)
         escrow = ctx.pda_accounts[escrow_pk]
-        # An unstake created or withdrawn between the two calls makes the read
-        # inconsistent; re-read once so a race does not fail the fetch.
-        for attempt in range(2):
-            if attempt:
-                escrow = rpc.get_multiple_accounts([escrow_pk])[escrow_pk]
-            accounts = self._read(rpc, escrow_pk, escrow)
-            unstaked = sum(
-                Reader(a.data, 104).u64() for a in accounts.values() if a is not escrow
-            )
-            if escrow is None or unstaked == Reader(escrow.data, 80).u64():
-                break
-        return accounts
-
-    def _read(self, rpc, escrow_pk, escrow):
         if escrow is None:
             return {}
 
@@ -77,14 +64,10 @@ class MeteoraStakingDecoder(Decoder):
         if not Reader(escrow.data, 80).u64():  # partial_unstaked_amount
             return {escrow_pk: escrow}
 
-        # Unstake records are keypair accounts, so they can only be searched.
+        # Unstake records are keypair accounts, so they can only be searched. No
+        # dataSize filter: a resized record must fail in parse, not vanish.
         unstakes = rpc.get_program_accounts(
-            PROGRAM,
-            [
-                memcmp(0, UNSTAKE_DISC),
-                memcmp(40, escrow_pk),
-                data_size(UNSTAKE_SIZE),
-            ],
+            PROGRAM, [memcmp(0, UNSTAKE_DISC), memcmp(40, escrow_pk)]
         )
         return {escrow_pk: escrow, **{a.pubkey: a for a in unstakes}}
 
@@ -122,12 +105,9 @@ class MeteoraStakingDecoder(Decoder):
                 f'{escrow_pk}: unstakes {locked + claimable} != partial {partial}'
             )
 
-        amounts = (
-            (staked, AssetType.STAKED),
-            (locked, AssetType.LOCKED),
-            (claimable, AssetType.CLAIMABLE),
-        )
-        items = [item(MET, a, t, ctx) for a, t in amounts if a > 0]
-        if not items:
-            return []
-        return [make_pool(self.protocol, escrow_pk, 'MET staking', items)]
+        amounts = {
+            (MET, AssetType.STAKED): staked,
+            (MET, AssetType.LOCKED): locked,
+            (MET, AssetType.CLAIMABLE): claimable,
+        }
+        return make_pool(self.protocol, escrow_pk, 'MET staking', amounts)

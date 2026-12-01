@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING, Callable, Iterable, Optional, Union
+from typing import TYPE_CHECKING, Callable, Mapping, Optional, Union
 
 import attr
 
@@ -25,34 +25,44 @@ class RawAccount:
     slot: int
 
 
+# (token account, mint, raw amount) of a wallet token
+Held = tuple[str, str, int]
+
+
 @attr.s(auto_attribs=True, frozen=True, slots=True)
 class DecoderContext:
     now: datetime
     # Accounts shared by positions (reserves, pools, vaults), fetched once per run.
     shared: dict[str, RawAccount]
     coin: Callable[[str], Coin]
-    # mints -> {mint: MintInfo}, batched and cached; parse is served from the
-    # fetch-time read.
-    mints: Callable[[Iterable[str]], dict[str, MintInfo]]
-    # owner -> jsonParsed token accounts of both token programs, shared with
-    # SolanaApi.fetch_balances of the same sync (60 s cache).
+    # (mints, strict=True) -> {mint: MintInfo}, batched and memoized per run;
+    # strict raises for an unreadable mint, otherwise it is left out.
+    mints: Callable[..., dict[str, MintInfo]]
+    # owner -> jsonParsed token accounts of both token programs, read once per run
+    # (shared with SolanaApi.fetch_balances of the same sync, 60 s cache).
     token_accounts: Callable[[str], list[dict]]
     # Every decoder's `pdas()` read in one getMultipleAccounts: pk -> account|None.
     pda_accounts: dict[str, Optional[RawAccount]] = attr.Factory(dict)
+    # protocol id -> the wallet receipts it converts (see Decoder.receipt_mints).
+    receipts: dict[str, list[Held]] = attr.Factory(dict)
 
 
 class Decoder(ABC):
     protocol: Protocol
-    program_ids: tuple[str, ...]
+    # Cheap for wallets without positions (no gPA): runs on every gated fetch.
+    always_on: bool = False
+    # (rpc, {mint: MintInfo} of the wallet's fungible tokens) -> the mints whose
+    # tokens are receipts this decoder converts (LP, kTokens, vault shares).
+    # SolanaApi(receipt_decoders=...) drops those from the wallet, and the
+    # decoder finds them in `self.receipts(ctx)`. None: no receipts.
+    receipt_mints: Optional[Callable[['SolanaRpc', dict[str, MintInfo]], set]] = None
 
     def pdas(self, owner: str, ctx: DecoderContext) -> list[str]:
         """Accounts derivable from the owner; read for all decoders in one call."""
         return []
 
-    def claims_mint(self, mint: str, info: MintInfo) -> bool:
-        """True if wallet tokens of this mint are receipts this decoder converts;
-        SolanaApi then drops them from the wallet balances."""
-        return False
+    def receipts(self, ctx: DecoderContext) -> list[Held]:
+        return ctx.receipts.get(self.protocol.protocol_id, [])
 
     @abstractmethod
     def fetch(
@@ -78,40 +88,41 @@ def expect(account: RawAccount, disc: bytes, size: Optional[int]) -> None:
         )
 
 
-def item(
-    mint: str,
-    raw_amount: Union[int, Decimal],
-    asset_type: AssetType,
-    ctx: DecoderContext,
-) -> BalanceItem:
-    raw = {'mint': mint, 'amount': str(raw_amount)}
-    # Token-2022 ScaledUiAmount (xStocks): prices are per UI token.
-    multiplier = ctx.mints([mint])[mint].scaled_ui_multiplier
-    if multiplier is not None:
-        raw['scaled_ui_multiplier'] = str(multiplier)
-        raw_amount = Decimal(raw_amount) * multiplier
-    return BalanceItem.from_api(
-        balance_raw=raw_amount,
-        coin=ctx.coin(mint),
-        asset_type=asset_type,
-        raw=raw,
-        is_wallet=False,
-    )
-
-
 def make_pool(
     protocol: Protocol,
     position_pk: str,
     name: Optional[str],
-    items: list[BalanceItem],
+    amounts: Mapping[tuple[str, AssetType], Union[int, Decimal]],
+    raw: Optional[dict] = None,
+    tokens: Optional[list[str]] = None,
     **pool_kwargs,
-) -> Pool:
+) -> list[Pool]:
+    """One pool of the positive amounts ((mint, asset type) -> raw amount), or []
+    if there are none. Items carry raw {'mint', 'amount', **raw}; SolanaDefiApi
+    sets their coins after parsing, reading all mints in one batch."""
     pool_info = PoolInfo.from_api(
-        pool_id=position_pk, project_id=protocol.protocol_id, name=name
+        pool_id=position_pk,
+        project_id=protocol.protocol_id,
+        name=name,
+        tokens=tokens,
     )
-    return Pool.from_api(
-        pool_info=pool_info,
-        protocol=protocol,
-        items=[attr.evolve(i, protocol=protocol, pool_info=pool_info) for i in items],
-        **pool_kwargs,
-    )
+    items = [
+        BalanceItem(
+            balance=Decimal(0),  # set with the coin
+            balance_raw=amount,
+            raw={'mint': mint, 'amount': str(amount), **(raw or {})},
+            asset_type=asset_type,
+            protocol=protocol,
+            is_wallet=False,
+            pool_info=pool_info,
+        )
+        for (mint, asset_type), amount in amounts.items()
+        if amount > 0
+    ]
+    if not items:
+        return []
+    return [
+        Pool.from_api(
+            pool_info=pool_info, protocol=protocol, items=items, **pool_kwargs
+        )
+    ]

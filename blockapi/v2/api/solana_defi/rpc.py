@@ -1,14 +1,16 @@
 import base64
-from typing import TYPE_CHECKING, Optional, Union
+import time
+from typing import Optional, Union
 
 import base58
 
-from blockapi.v2.api.solana import _HeliusRetry
-from blockapi.v2.api.solana_defi.base import RawAccount
+from blockapi.v2.api.solana import SolanaApi, _HeliusRetry
+from blockapi.v2.api.solana_defi.base import DecoderLayoutError, RawAccount
 from blockapi.v2.base import ApiException
 
-if TYPE_CHECKING:
-    from blockapi.v2.api.solana import SolanaApi
+INDEX_TTL_SECONDS = 3600
+# (program, discriminator, offset) -> (monotonic time, index); see SolanaRpc.index
+_indexes: dict[tuple[str, bytes, int], tuple[float, dict[str, str]]] = {}
 
 
 def memcmp(offset: int, value: Union[bytes, str]) -> dict:
@@ -28,7 +30,7 @@ class SolanaRpc:
     `calls` counts every request the api sent since, DAS and mint reads included.
     """
 
-    CHUNK = 100
+    CHUNK = SolanaApi.MULTIPLE_ACCOUNTS_BATCH_SIZE
 
     def __init__(self, api: 'SolanaApi'):
         self._api = api
@@ -46,10 +48,6 @@ class SolanaRpc:
         """jsonParsed token accounts of both token programs (60 s cache)."""
         responses = self._api._get_token_accounts(owner, retry=self.retry)
         return [a for r in responses for a in r['result']['value']]
-
-    def get_account(self, pk: str) -> Optional[RawAccount]:
-        res = self._call('getAccountInfo', [pk, {'encoding': 'base64'}])
-        return _raw(pk, res['value'], res['context']['slot'])
 
     def get_multiple_accounts(self, pks: list[str]) -> dict[str, Optional[RawAccount]]:
         pks = list(dict.fromkeys(pks))
@@ -101,6 +99,33 @@ class SolanaRpc:
                 raise ApiException('Solana RPC returned a repeated pagination key')
             seen.add(key)
             config = {**config, 'paginationKey': key}
+
+    def index(self, program: str, disc: bytes, offset: int) -> dict[str, str]:
+        """{pubkey at `offset`: account} over every account of `program` with
+        discriminator `disc`, e.g. receipt mint -> reserve. One gPA reading 32
+        bytes per account, cached for the process for an hour, so an account
+        created since is missed until then."""
+        key = (program, disc, offset)
+        cached = _indexes.get(key)
+        if cached and time.monotonic() - cached[0] < INDEX_TTL_SECONDS:
+            return cached[1]
+        accounts = self.get_program_accounts(
+            program, [memcmp(0, disc)], data_slice=(offset, 32)
+        )
+        index, repeated = {}, set()
+        for a in accounts:
+            if len(a.data) != 32:
+                raise DecoderLayoutError(f'{a.pubkey}: no pubkey at {offset}')
+            pubkey = base58.b58encode(a.data).decode()
+            if pubkey in index:
+                repeated.add(pubkey)
+            index[pubkey] = a.pubkey
+        # A pubkey several accounts share (e.g. 10 kToken mints of legacy-size
+        # klend reserves, 2026-12) names none of them.
+        for pubkey in repeated:
+            del index[pubkey]
+        _indexes[key] = (time.monotonic(), index)
+        return index
 
 
 def _raw(pk: str, value: Optional[dict], slot: int) -> Optional[RawAccount]:

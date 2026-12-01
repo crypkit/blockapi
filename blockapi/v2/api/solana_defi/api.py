@@ -2,7 +2,8 @@ import base64
 import logging
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Iterable, Optional
+from functools import cache
+from typing import Collection, Iterable, Optional
 
 import attr
 import base58
@@ -10,8 +11,8 @@ import base58
 from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi.base import Decoder, DecoderContext, RawAccount
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc
-from blockapi.v2.base import InvalidAddressException
-from blockapi.v2.models import Blockchain, Coin, FetchResult, ParseResult
+from blockapi.v2.base import ApiException, InvalidAddressException
+from blockapi.v2.models import BalanceItem, Coin, FetchResult, ParseResult, Pool
 
 logger = logging.getLogger(__name__)
 
@@ -22,49 +23,40 @@ class SolanaDefiApi(SolanaApi):
     Decoders are isolated: one that raises is logged and reported in
     `ParseResult.incomplete_projects` (fetch-time failures travel in
     `FetchResult.data['incomplete']`), and the others' pools are returned.
-    Only when every decoder failed does the call raise, so the caller keeps
-    the last known state instead of closing positions on an empty result.
+    Only when every decoder that ran failed does the call raise, so the caller
+    keeps the last known state instead of closing positions on an empty result.
 
-    Fetch also runs a dry parse to learn the mints, then reads them in one
-    getMultipleAccounts and one getAssetBatch, so parse makes no RPC calls.
+    Parse decodes each protocol once, then reads the mints of all its items in
+    one getMultipleAccounts and one getAssetBatch (only the uncached ones).
     """
 
     decoders: list[Decoder]  # set to DECODERS in solana_defi/__init__.py
 
-    def fetch_pools(self, address: str) -> FetchResult:
+    def fetch_pools(
+        self, address: str, protocols: Optional[Collection[str]] = None
+    ) -> FetchResult:
+        """protocols=None runs every decoder. Otherwise only those whose
+        protocol_id is in `protocols`, the `always_on` ones and those whose
+        receipt tokens the wallet holds (SolanaApi drops them from the wallet)."""
         _validate_address(address)
         rpc = SolanaRpc(self)
         ctx = self._context(rpc, datetime.now(timezone.utc), shared={})
         errors: dict[str, Exception] = {}
-        decoders = self._read_pdas(rpc, address, ctx, errors)
+        decoders = self._select(rpc, address, ctx, protocols, errors)
+        decoders = self._read_pdas(rpc, address, ctx, decoders, errors)
 
         extra = {}
-        dry_ctx, coin_mints, item_mints = _dry_context(ctx)
         for d in decoders:
             pid = d.protocol.protocol_id
             try:
-                accounts = d.fetch(rpc, address, ctx)
-            except InvalidAddressException:
-                raise
-            except Exception as e:
+                extra[pid] = _encode(d.fetch(rpc, address, ctx))
+            except Exception as e:  # -32602 too: the address was validated above
                 errors[pid] = _failed(pid, 'fetch', address, e)
-                continue
-            extra[pid] = _encode(accounts)
-            try:
-                d.parse(address, accounts, dry_ctx)
-            except Exception:
-                pass  # the real parse raises it again and reports it
 
-        if self.decoders and len(errors) == len(self.decoders):
+        if errors and not extra:
             raise next(reversed(errors.values()))
-        try:
-            ctx.mints(item_mints)
-            self._fetch_das_assets(coin_mints, retry=rpc.retry)
-        except Exception as e:  # parse re-reads what is missing
-            logger.warning('solana_defi mint prefetch failed for %s: %s', address, e)
-
         extra['shared'] = _encode(ctx.shared)
-        extra['mints'] = {m: _encode_mint(i) for m, i in ctx.mints.memo.items()}
+        extra['receipts'] = ctx.receipts
         return FetchResult(
             data={
                 'address': address,
@@ -76,38 +68,86 @@ class SolanaDefiApi(SolanaApi):
         )
 
     def parse_pools(self, fetch_result: FetchResult) -> ParseResult:
+        """`found_projects`: protocol ids that returned positions."""
         owner = fetch_result.data['address']
         extra = fetch_result.extra
+        rpc = SolanaRpc(self)
         ctx = self._context(
-            SolanaRpc(self),
+            rpc,
             fetch_result.time,
             shared=_decode(extra['shared']),
-            mints={m: _decode_mint(i) for m, i in extra.get('mints', {}).items()},
+            receipts=extra.get('receipts') or {},
         )
         incomplete = dict(fetch_result.data.get('incomplete') or {})
-        error = None
-        pools = []
+        parsed, error = {}, None
         for d in self.decoders:
             pid = d.protocol.protocol_id
             if pid not in extra:
-                incomplete.setdefault(pid, 'not fetched')
-                continue
+                continue  # not selected, or failed in fetch
             try:
-                pools.extend(d.parse(owner, _decode(extra[pid]), ctx))
+                parsed[pid] = d.parse(owner, _decode(extra[pid]), ctx)
             except Exception as e:
                 error = _failed(pid, 'parse', owner, e)
                 incomplete[pid] = _error(e)
 
-        if self.decoders and len(incomplete) == len(self.decoders) and error:
+        mints = [i.raw['mint'] for ps in parsed.values() for p in ps for i in p.items]
+        ctx.mints(mints, strict=False)
+        self._fetch_das_assets(mints, retry=rpc.retry)
+        pools = []
+        for pid, ps in parsed.items():
+            try:
+                pools += [self._with_coins(p, ctx) for p in ps]
+            except Exception as e:
+                error = _failed(pid, 'coins', owner, e)
+                incomplete[pid] = _error(e)
+
+        if error and set(parsed) <= incomplete.keys():  # every decoder failed
             raise error
-        return ParseResult(data=pools, incomplete_projects=sorted(incomplete))
+        return ParseResult(
+            data=pools,
+            incomplete_projects=sorted(incomplete),
+            found_projects=sorted({p.pool_info.project_id for p in pools}),
+        )
+
+    def _select(self, rpc, owner, ctx, protocols, errors) -> list[Decoder]:
+        """The decoders to run; fills ctx.receipts for the receipt decoders."""
+        for d in self.decoders:
+            pid = d.protocol.protocol_id
+            if not d.receipt_mints:
+                continue
+            try:  # the wallet reads are memoized per run
+                held = SolanaApi.fungible_tokens(ctx.token_accounts(owner))
+                infos = ctx.mints((m for _, m, _ in held), strict=False)
+                claimed = d.receipt_mints(rpc, infos) if infos else set()
+            except Exception as e:
+                errors[pid] = _failed(pid, 'receipts', owner, e)
+                continue
+            if receipts := [h for h in held if h[1] in claimed]:
+                ctx.receipts[pid] = receipts
+
+        return [
+            d
+            for d in self.decoders
+            if d.protocol.protocol_id not in errors
+            and (
+                protocols is None
+                or d.protocol.protocol_id in protocols
+                or d.always_on
+                or d.protocol.protocol_id in ctx.receipts
+            )
+        ]
 
     def _read_pdas(
-        self, rpc: SolanaRpc, owner: str, ctx: DecoderContext, errors: dict
+        self,
+        rpc: SolanaRpc,
+        owner: str,
+        ctx: DecoderContext,
+        decoders: list[Decoder],
+        errors: dict,
     ) -> list[Decoder]:
         """Reads every decoder's PDAs in one call; returns the decoders still ok."""
         pdas = {}
-        for d in self.decoders:
+        for d in decoders:
             pid = d.protocol.protocol_id
             try:
                 pdas[pid] = d.pdas(owner, ctx)
@@ -118,43 +158,67 @@ class SolanaDefiApi(SolanaApi):
         if keys:
             try:
                 ctx.pda_accounts.update(rpc.get_multiple_accounts(keys))
-            except InvalidAddressException:
-                raise
             except Exception as e:
                 for pid, pks in pdas.items():
                     if pks:
                         errors[pid] = _failed(pid, 'pdas', owner, e)
-        return [d for d in self.decoders if d.protocol.protocol_id not in errors]
+        return [d for d in decoders if d.protocol.protocol_id not in errors]
 
     def _context(
         self,
         rpc: SolanaRpc,
         now: datetime,
         shared: dict,
-        mints: Optional[dict[str, MintInfo]] = None,
+        receipts: Optional[dict] = None,
     ) -> DecoderContext:
+        memo: dict[str, Optional[MintInfo]] = {}  # None: not readable
         coins = {}
+
+        def mints(wanted: Iterable[str], strict: bool = True) -> dict[str, MintInfo]:
+            wanted = list(dict.fromkeys(wanted))
+            if missing := [m for m in wanted if m not in memo]:
+                read = self._fetch_mints(missing, now, retry=rpc.retry)
+                memo.update((m, read.get(m)) for m in missing)
+            if strict and (bad := [m for m in wanted if memo[m] is None]):
+                raise ApiException(f'mints not readable: {bad}')
+            return {m: memo[m] for m in wanted if memo[m] is not None}
 
         def coin(mint: str) -> Coin:
             if mint not in coins:
-                coins[mint] = self._mint_coin(mint, get_mints([mint])[mint], rpc)
+                coins[mint] = self._mint_coin(mint, mints([mint])[mint], rpc)
             return coins[mint]
 
-        def get_mints(wanted: Iterable[str]) -> dict[str, MintInfo]:
-            wanted = list(dict.fromkeys(wanted))
-            memo = get_mints.memo
-            if missing := [m for m in wanted if m not in memo]:
-                memo.update(self._fetch_mints(missing, now, retry=rpc.retry))
-            return {m: memo[m] for m in wanted}
-
-        get_mints.memo = dict(mints or {})  # this run's reads, saved for parse
         return DecoderContext(
             now=now,
             shared=shared,
             coin=coin,
-            mints=get_mints,
-            token_accounts=lambda owner: rpc.token_accounts(owner),
+            mints=mints,
+            token_accounts=cache(lambda owner: rpc.token_accounts(owner)),
+            receipts=receipts if receipts is not None else {},
         )
+
+    def _with_coins(self, pool: Pool, ctx: DecoderContext) -> Pool:
+        """The pool with coins set on its make_pool items. Token-2022
+        ScaledUiAmount (xStocks) amounts are scaled: prices are per UI token."""
+        items = []
+        for i in pool.items:
+            mint, amount, raw = i.raw['mint'], i.balance_raw, i.raw
+            multiplier = ctx.mints([mint])[mint].scaled_ui_multiplier
+            if multiplier is not None:
+                amount = Decimal(amount) * multiplier
+                raw = {**raw, 'scaled_ui_multiplier': str(multiplier)}
+            items.append(
+                BalanceItem.from_api(
+                    balance_raw=amount,
+                    coin=ctx.coin(mint),
+                    asset_type=i.asset_type,
+                    raw=raw,
+                    is_wallet=False,
+                    protocol=i.protocol,
+                    pool_info=i.pool_info,
+                )
+            )
+        return attr.evolve(pool, items=items)
 
     def _mint_coin(self, mint: str, info: MintInfo, rpc: SolanaRpc) -> Coin:
         if mint not in self._das_cache:
@@ -164,29 +228,6 @@ class SolanaDefiApi(SolanaApi):
         if coin.decimals != info.decimals:
             coin = attr.evolve(coin, decimals=info.decimals)
         return coin
-
-
-def _dry_context(ctx: DecoderContext):
-    """A context that records the mints a parse asks for, with placeholder values
-    for those not read yet; returns (ctx, coin mints, all mints)."""
-    coin_mints, all_mints = {}, {}
-    placeholder = MintInfo(
-        decimals=0, token_program=SolanaApi.TOKEN_PROGRAM_ID, mint_authority=None
-    )
-
-    def coin(mint: str) -> Coin:
-        coin_mints[mint] = all_mints[mint] = None
-        return Coin.from_api(blockchain=Blockchain.SOLANA, decimals=0, address=mint)
-
-    def mints(wanted: Iterable[str]) -> dict[str, MintInfo]:
-        known = ctx.mints.memo
-        out = {}
-        for m in wanted:
-            all_mints[m] = None
-            out[m] = known.get(m, placeholder)
-        return out
-
-    return attr.evolve(ctx, coin=coin, mints=mints), coin_mints, all_mints
 
 
 def _failed(pid: str, stage: str, owner: str, error: Exception) -> Exception:
@@ -203,26 +244,6 @@ def _failed(pid: str, stage: str, owner: str, error: Exception) -> Exception:
 
 def _error(error: Exception) -> str:
     return f'{type(error).__name__}: {error}'
-
-
-def _encode_mint(info: MintInfo) -> list:
-    m = info.scaled_ui_multiplier
-    return [
-        info.decimals,
-        info.token_program,
-        info.mint_authority,
-        None if m is None else str(m),
-    ]
-
-
-def _decode_mint(value: list) -> MintInfo:
-    decimals, program, authority, multiplier = value
-    return MintInfo(
-        decimals=decimals,
-        token_program=program,
-        mint_authority=authority,
-        scaled_ui_multiplier=None if multiplier is None else Decimal(multiplier),
-    )
 
 
 def _validate_address(address: str) -> None:

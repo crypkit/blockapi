@@ -1,12 +1,15 @@
+import struct
 from base64 import b64decode, b64encode
 from decimal import Decimal
 
 import pytest
 
-from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api.solana_defi import SolanaDefiApi
-from blockapi.v2.api.solana_defi.base import DecoderLayoutError
+from blockapi.v2.api.solana_defi.base import DecoderLayoutError, RawAccount
 from blockapi.v2.api.solana_defi.protocols.deriverse import (
+    NEXT_ROOT,
+    PROGRAM,
+    ROOT,
     DeriverseDecoder,
     client_primary_address,
     lp_amounts,
@@ -39,7 +42,7 @@ def fetch(api, solana_rpc_replay, case, owner):
 
 def test_lp_positions(api, solana_rpc_replay):
     fetched = fetch(api, solana_rpc_replay, 'lp', TWO_LPS)
-    assert fetched.data['rpc_calls'] == 2 + PREFETCH_CALLS
+    assert fetched.data['rpc_calls'] == 2
 
     pools = api.parse_pools(fetched).data
     assert {p.pool_info.pool_id: p.pool_info.name for p in pools} == {
@@ -114,13 +117,14 @@ def test_client_of_other_wallet_raises(api, solana_rpc_replay):
         api.parse_pools(fetched)
 
 
-def test_client_that_vanishes_after_holding_lp_raises(api, solana_rpc_replay):
-    fetch(api, solana_rpc_replay, 'lp', TWO_LPS)
+def test_program_version_change_raises(api):
+    root = RawAccount(ROOT, PROGRAM, struct.pack('<II', 2, 1) + bytes(304), 0)
     ctx = api._context(None, None, shared={})
-    ctx.pda_accounts[client_primary_address(TWO_LPS)] = None
-    # A program version bump moves the PDA; never report that as "no LP".
-    with pytest.raises(DecoderLayoutError, match='vanished'):
-        DeriverseDecoder().fetch(None, TWO_LPS, ctx)
-
-    ctx.pda_accounts[client_primary_address(NO_CLIENT)] = None
+    client = client_primary_address(NO_CLIENT)
+    ctx.pda_accounts.update({client: None, ROOT: root, NEXT_ROOT: None})
     assert DeriverseDecoder().fetch(None, NO_CLIENT, ctx) == {}
+    # A version bump moves every PDA; never report that as "no LP".
+    for change in ({NEXT_ROOT: root}, {ROOT: None, NEXT_ROOT: None}):
+        ctx.pda_accounts.update(change)
+        with pytest.raises(DecoderLayoutError, match='version'):
+            DeriverseDecoder().fetch(None, NO_CLIENT, ctx)

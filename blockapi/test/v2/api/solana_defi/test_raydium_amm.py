@@ -5,13 +5,8 @@ import pytest
 from requests_mock import ANY
 
 from blockapi.v2.api import SolanaDefiApi
-from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
-from blockapi.v2.api.solana_defi.protocols.raydium_amm import (
-    AMM_AUTHORITY,
-    CPMM_AUTHORITY,
-    RaydiumAmmDecoder,
-)
+from blockapi.v2.api.solana_defi.protocols.raydium_amm import RaydiumAmmDecoder
 from blockapi.v2.models import AssetType
 
 # Public wallets found via the LP mints' token accounts and the farm ledgers.
@@ -34,15 +29,6 @@ LP, STAKED, REWARDS = (
     AssetType.STAKED,
     AssetType.REWARDS,
 )
-
-
-@pytest.fixture(autouse=True)
-def _decoder_caches():
-    RaydiumAmmDecoder._pools = {}
-    RaydiumAmmDecoder._farms = {}
-    yield
-    RaydiumAmmDecoder._pools = {}
-    RaydiumAmmDecoder._farms = {}
 
 
 @pytest.fixture
@@ -70,8 +56,8 @@ def api_share(lp, lp_total, reserve):
 def test_cpmm_wallet_lp(api, solana_rpc_replay):
     fetched, pools = run(api, solana_rpc_replay, 'cpmm', CPMM_OWNER)
     # 2 token-account reads + wallet mints (shared with the wallet fetch in
-    # production), 3 farm gPAs, pool gPA (once per process), fresh gMA, DAS.
-    assert fetched.data['rpc_calls'] == 9
+    # production), 3 farm gPAs, pool gPA (once per process), fresh gMA.
+    assert fetched.data['rpc_calls'] == 8
 
     (pool,) = pools
     assert pool.pool_info.pool_id == 'gyYigqG8vdEMkDNTTVL6at2msbHdTDWyb6bccyR238U'
@@ -155,17 +141,6 @@ def test_farm_stakes_and_pending_rewards(
     (pool,) = pools
     assert pool.pool_info.name == name
     assert amounts(pool) == expected
-
-
-def test_claims_lp_mints_by_authority():
-    decoder = RaydiumAmmDecoder()
-    info = MintInfo(
-        decimals=9, token_program=SolanaApi.TOKEN_PROGRAM_ID, mint_authority=None
-    )
-    assert decoder.claims_mint('x', MintInfo(9, info.token_program, AMM_AUTHORITY))
-    assert decoder.claims_mint('x', MintInfo(9, info.token_program, CPMM_AUTHORITY))
-    assert not decoder.claims_mint('x', info)
-    assert not decoder.claims_mint('x', MintInfo(9, info.token_program, USDC))
 
 
 def test_changed_pool_layout_raises(api, solana_rpc_replay):

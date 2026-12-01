@@ -1416,3 +1416,6 @@ class ParseResult:
     # Project (protocol) ids whose positions could not be read this time; their
     # last known positions must be kept, not closed. None = not reported.
     incomplete_projects: Optional[list[str]] = None
+    # Project ids that returned positions (to gate later fetches). None = not
+    # reported.
+    found_projects: Optional[list[str]] = None

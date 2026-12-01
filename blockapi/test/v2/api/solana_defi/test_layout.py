@@ -5,7 +5,7 @@ import base58
 import pytest
 
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
-from blockapi.v2.api.solana_defi.layout import Reader, fraction_u68f60, pod_decimal_1e18
+from blockapi.v2.api.solana_defi.layout import Reader, pod_decimal_1e18
 
 JUP_MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
 
@@ -38,12 +38,6 @@ def test_reader_past_end_is_layout_error():
 def test_reader_invalid_bool_is_layout_error():
     with pytest.raises(DecoderLayoutError):
         Reader(b'\x02').bool()
-
-
-def test_fraction_u68f60():
-    assert fraction_u68f60(1 << 60) == 1
-    assert fraction_u68f60(3 << 59) == Decimal('1.5')
-    assert fraction_u68f60(0) == 0
 
 
 def test_pod_decimal_1e18():

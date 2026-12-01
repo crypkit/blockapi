@@ -1,0 +1,91 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "cJJWPqNMczr"
+     }
+    }
+   ],
+   "withContext": true,
+   "dataSlice": {
+    "offset": 81,
+    "length": 32
+   }
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476265758,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "U1h9yhtpZgZsgVzMZe1iSpa6DSTBkSH89Egt59MXRYe",
+     "account": {
+      "lamports": 2018400,
+      "data": [
+       "5BC9owdAdPQQBFwUqNx1w7uCcqS+oVDJRvruqXcwyWU=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 170
+     }
+    },
+    {
+     "pubkey": "4rXteUmbxiXvgLqP14eQwtqkLyVNXVCBHnXyLQ9vZkSh",
+     "account": {
+      "lamports": 1836570,
+      "data": [
+       "7IIwZdVlHWNl/zx49w+Q1p2+Hm/QxdiKXGL6NAGT3SU=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 170
+     }
+    },
+    {
+     "pubkey": "7PeYxZpM2dpc4RRDQovexMJ6tkSVLWtRN4mbNywsU3e6",
+     "account": {
+      "lamports": 2018400,
+      "data": [
+       "035TwsHrQIQ7+LnGOgkt7yw8Z/fiywmYATWvUD2snXw=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 170
+     }
+    },
+    {
+     "pubkey": "B8bhzZb3i4BMXbUkp1uo6thxoSZWjbXvEAKknfzF6YTN",
+     "account": {
+      "lamports": 2018400,
+      "data": [
+       "c/lpgxgFvXPro7jvqEGm6Af+Sihvf4ZhmCRqgKIkPGI=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 170
+     }
+    }
+   ]
+  },
+  "id": 3
+ }
+}

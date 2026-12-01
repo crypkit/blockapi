@@ -4,9 +4,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from requests_mock import ANY
 
-from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
 from blockapi.v2.api import SolanaDefiApi
-from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
 from blockapi.v2.api.solana_defi.protocols.loopscale import (
     ADMIN_STATE,
@@ -68,8 +66,9 @@ def set_byte(fetched, pk, offset, value):
 
 
 def test_staked_lp_valued_in_principal(api, fetched):
-    # gPA, 2 token-account reads (reused from the wallet fetch in production), gMA
-    assert fetched.data['rpc_calls'] == 4 + PREFETCH_CALLS
+    # receipt check (2 token-account reads reused from the wallet fetch in
+    # production, wallet mints, vault catalog), stakes gPA, gMA
+    assert fetched.data['rpc_calls'] == 6
     pools = api.parse_pools(fetched).data
 
     assert amounts(pools) == {v: e[1] for v, e in EXPECTED.items()}
@@ -150,11 +149,3 @@ def test_wallet_lp_merges_into_the_vault_pool(api, solana_rpc_replay):
     # (10000000 + 38435553) LP * NAV 10000365824596 + 16484.36/s * 7453 s
     # / lp_supply 9833129282100: staked part 10170199 == API, wallet part 39089724.
     assert int(balance.raw['amount']) == 49259923
-
-
-def test_claims_only_vault_lp_mints():
-    decoder = LoopscaleDecoder()
-    info = MintInfo(6, SolanaApi.TOKEN_2022_PROGRAM_ID, USD_INFRA_VAULT)
-    assert decoder.claims_mint(USD_INFRA_LP, info)
-    assert not decoder.claims_mint(EXPECTED[USDC_ONRE][0], info)
-    assert LoopscaleDecoder in {type(d) for d in SolanaApi.receipt_decoders}

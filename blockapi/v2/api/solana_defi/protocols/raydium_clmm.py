@@ -6,7 +6,6 @@ Math ported from raydium-clmm `libraries/tick_math.rs`, `liquidity_math.rs`,
 match the program's own `decrease_liquidity_v2` simulation exactly.
 """
 
-import time
 from collections import Counter
 from functools import lru_cache
 from typing import Optional
@@ -21,12 +20,12 @@ from blockapi.v2.api.solana_defi.base import (
     DecoderLayoutError,
     RawAccount,
     expect,
-    item,
+    make_pool,
 )
 from blockapi.v2.api.solana_defi.layout import Reader
 from blockapi.v2.api.solana_defi.pda import anchor_discriminator, find_program_address
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc, memcmp
-from blockapi.v2.models import AssetType, Pool, PoolInfo, Protocol
+from blockapi.v2.models import AssetType, Pool, Protocol
 
 CLMM = 'CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK'
 LOCK = 'LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE'
@@ -121,15 +120,14 @@ class RaydiumClmmDecoder(Decoder):
         site_url='https://raydium.io',
         has_supported_portfolio=True,
     )
-    program_ids = (CLMM, LOCK)
+    # Token accounts and PDAs only, unless the owner ever opened a limit order.
+    always_on = True
 
-    # NFT mints with neither a position nor a lock PDA -> when that was seen. The
-    # NFT and its PDA are created in one instruction, but the PDA read may hit an
-    # RPC node behind the one that served the token accounts, so entries expire.
+    # NFT mints with neither a position nor a lock PDA -> unix time that was seen
+    # (saves 2 PDA reads per NFT and run). The NFT and its PDA are created in one
+    # instruction, but the PDA read may hit an RPC node behind the one that
+    # served the token accounts, so entries expire.
     _not_positions: dict[str, float] = {}
-    # Immutable: position pk -> (pool, tick_lower, tick_upper); pool -> tick spacing.
-    _ranges: dict[str, tuple[str, int, int]] = {}
-    _spacing: dict[str, int] = {}
 
     def pdas(self, owner: str, ctx: DecoderContext) -> list[str]:
         mints = self._nft_mints(owner, ctx)
@@ -145,11 +143,11 @@ class RaydiumClmmDecoder(Decoder):
         positions, locks = {}, {}
         for mint in self._nft_mints(owner, ctx):
             pos_pk, lock_pk = position_pda(mint), lock_pda(mint)
-            if pos_pk not in ctx.pda_accounts or lock_pk not in ctx.pda_accounts:
-                continue  # token accounts changed since pdas(); next run has it
+            if pos_pk not in ctx.pda_accounts:
+                continue  # a parallel run cleared _not_positions since pdas()
             pos, lock = ctx.pda_accounts[pos_pk], ctx.pda_accounts[lock_pk]
             if pos is None and lock is None:
-                self._remember_not_position(mint)
+                self._remember_not_position(mint, ctx)
             if pos is not None and pos.owner == CLMM:
                 positions[pos_pk] = pos
             if lock is not None and lock.owner == LOCK:
@@ -158,27 +156,34 @@ class RaydiumClmmDecoder(Decoder):
         if not positions and not locks and not orders:
             return {}
 
-        for pk, account in positions.items():
-            pos = _position(account)
-            self._ranges[pk] = (pos.pool, pos.tick_lower, pos.tick_upper)
+        # Ranges of the locked positions and every pool's tick spacing.
+        ranges = {pk: _position(a) for pk, a in positions.items()}
         lock_positions = dict(_lock_position(a) for a in locks.values())
-        self._read_immutables(
-            rpc,
-            lock_positions,
-            {p for p, _, _ in map(self._ranges.get, positions)}
-            | set(lock_positions.values())
-            | {o.pool for o in orders.values()},
-        )
+        pools = {p.pool for p in ranges.values()} | set(lock_positions.values())
+        pools |= {o.pool for o in orders.values()}
+        read = rpc.get_multiple_accounts([*lock_positions, *sorted(pools)])
+        for pk in lock_positions:
+            if read[pk] is None:
+                raise DecoderLayoutError(f'locked position {pk} not found')
+            ranges[pk] = _position(read[pk])
+        spacing = {}
+        for pool in pools:
+            if read[pool] is None:
+                raise DecoderLayoutError(f'pool {pool} not found')
+            spacing[pool] = _pool(read[pool]).tick_spacing
 
         # Pool, tick arrays and position (or order) must share a slot, or fee
-        # growth inside can underflow: each group goes whole into one read.
+        # growth inside can underflow: each group goes whole into one read, and
+        # parse looks its accounts up as `pk@slot`.
         groups = {}
-        for pk in [*positions, *lock_positions]:
-            pool, lo, hi = self._ranges[pk]
-            ticks = [tick_array_pda(pool, t, self._spacing[pool]) for t in (lo, hi)]
-            groups.setdefault(pool, []).append([pool, pk, *ticks])
+        for pk, pos in ranges.items():
+            ticks = [
+                tick_array_pda(pos.pool, t, spacing[pos.pool])
+                for t in (pos.tick_lower, pos.tick_upper)
+            ]
+            groups.setdefault(pos.pool, []).append([pos.pool, pk, *ticks])
         for pk, order in orders.items():
-            ticks = [tick_array_pda(order.pool, order.tick, self._spacing[order.pool])]
+            ticks = [tick_array_pda(order.pool, order.tick, spacing[order.pool])]
             groups.setdefault(order.pool, []).append([order.pool, pk, *ticks])
 
         own = {**locks}
@@ -190,12 +195,8 @@ class RaydiumClmmDecoder(Decoder):
                         raise DecoderLayoutError(f'position {pk} closed while fetching')
                     if account is not None:  # a closed order is simply gone
                         own[pk] = account
-                elif account is None:
-                    continue  # a missing tick array raises in parse if it is needed
-                elif pk not in ctx.shared or ctx.shared[pk].slot == account.slot:
-                    ctx.shared[pk] = account
-                else:  # read again in a later chunk at another slot
-                    own[_at_slot(pk, account.slot)] = account
+                elif account is not None:  # a missing tick array raises in parse
+                    own[pk if pk == CLOCK else _at_slot(pk, account.slot)] = account
         return own
 
     def parse(
@@ -209,22 +210,21 @@ class RaydiumClmmDecoder(Decoder):
 
         pools, now = [], None
         for pk, account in accounts.items():
-            if account.owner == LOCK or '@' in pk:
+            if account.owner == LOCK or '@' in pk or pk == CLOCK:
                 continue
             if account.owner != CLMM:
                 raise DecoderLayoutError(f'{pk}: unexpected owner {account.owner}')
             if account.data.startswith(ORDER_DISC):
-                pools.extend(self._order_pool(pk, account, accounts, ctx))
+                pools += self._order_pool(pk, account, accounts)
                 continue
             if now is None:
-                now = _clock(ctx)
+                now = _clock(accounts)
             pos = _position(account)
-            pool = _pool(_read_with(ctx, accounts, pos.pool, account))
+            pool = _pool(_read_with(accounts, pos.pool, account))
             if pos.liquidity:
                 lower, upper = (
                     _tick(
                         _read_with(
-                            ctx,
                             accounts,
                             tick_array_pda(pos.pool, t, pool.tick_spacing),
                             account,
@@ -237,12 +237,10 @@ class RaydiumClmmDecoder(Decoder):
                 )
             else:  # nothing accrues without liquidity; ticks may be cleared
                 lower = upper = None
-            pools.extend(
-                self._pool(pk, pos, pool, lower, upper, now, locked.get(pk), ctx)
-            )
+            pools += self._pool(pk, pos, pool, lower, upper, now, locked.get(pk))
         return pools
 
-    def _pool(self, pk, pos, pool, lower, upper, now, lock_mint, ctx) -> list[Pool]:
+    def _pool(self, pk, pos, pool, lower, upper, now, lock_mint) -> list[Pool]:
         principal_type = AssetType.LOCKED if lock_mint else AssetType.LIQUIDITY_POOL
         amounts = Counter()
         for mint, amount in zip((pool.mint0, pool.mint1), principal(pos, pool)):
@@ -267,14 +265,14 @@ class RaydiumClmmDecoder(Decoder):
         nfts = {'position_nft': pos.nft_mint}
         if lock_mint:
             nfts['lock_nft'] = lock_mint
-        return self._make_pool(pk, name, pool, amounts, nfts, ctx)
+        return self._make_pool(pk, name, pool, amounts, nfts)
 
-    def _order_pool(self, pk, account, accounts, ctx) -> list[Pool]:
+    def _order_pool(self, pk, account, accounts) -> list[Pool]:
         order = _order(account)
-        pool = _pool(_read_with(ctx, accounts, order.pool, account))
+        pool = _pool(_read_with(accounts, order.pool, account))
         ta = tick_array_pda(order.pool, order.tick, pool.tick_spacing)
         tick = _tick(
-            _read_with(ctx, accounts, ta, account),
+            _read_with(accounts, ta, account),
             order.pool,
             order.tick,
             pool.tick_spacing,
@@ -289,59 +287,35 @@ class RaydiumClmmDecoder(Decoder):
                 (mints[1], AssetType.DEPOSITED): output,
             }
         )
-        return self._make_pool(pk, 'Limit order', pool, amounts, {}, ctx)
+        return self._make_pool(pk, 'Limit order', pool, amounts, {})
 
-    def _make_pool(self, pk, name, pool, amounts, raw, ctx) -> list[Pool]:
-        items = [
-            item(mint, amount, asset_type, ctx)
-            for (mint, asset_type), amount in amounts.items()
-            if amount > 0
-        ]
-        if not items:
-            return []
+    def _make_pool(self, pk, name, pool, amounts, raw) -> list[Pool]:
         # No position_index: the source id must stay `sol_raydium-<pk>` (<= 64
         # chars) so the backend can keep a failed protocol's sources by prefix.
-        pool_info = PoolInfo.from_api(
-            pool_id=pk,
-            project_id=self.protocol.protocol_id,
-            name=name,
-            tokens=[pool.mint0, pool.mint1],
-        )
-        return [
-            Pool.from_api(
-                pool_info=pool_info,
-                protocol=self.protocol,
-                items=[
-                    attr.evolve(
-                        i,
-                        protocol=self.protocol,
-                        pool_info=pool_info,
-                        raw={**i.raw, **raw},
-                    )
-                    for i in items
-                ],
-            )
-        ]
+        tokens = [pool.mint0, pool.mint1]
+        return make_pool(self.protocol, pk, name, amounts, raw=raw, tokens=tokens)
 
     def _nft_mints(self, owner: str, ctx: DecoderContext) -> list[str]:
-        """Mints of the owner's NFTs (amount 1, decimals 0) not known as non-positions."""
-        mints, fresh_after = [], time.monotonic() - NOT_POSITIONS_TTL
+        """Mints of the owner's NFTs (amount 1, decimals 0) not known as non-positions.
+        Run time (ctx.now) keeps pdas() and fetch() on the same list."""
+        mints, fresh_after = [], ctx.now.timestamp() - NOT_POSITIONS_TTL
         for account in ctx.token_accounts(owner):
             info = SolanaApi._extract_token_info(account)
-            amount = info['tokenAmount']
+            amount, mint = info['tokenAmount'], info['mint']
+            seen = self._not_positions.get(mint)
             if (
                 amount['amount'] == '1'
                 and amount['decimals'] == 0
-                and self._not_positions.get(info['mint'], 0) < fresh_after
+                and (seen is None or seen < fresh_after)
             ):
-                mints.append(info['mint'])
+                mints.append(mint)
         return mints
 
-    def _remember_not_position(self, mint: str) -> None:
+    def _remember_not_position(self, mint: str, ctx: DecoderContext) -> None:
         cache = RaydiumClmmDecoder._not_positions
         if len(cache) >= NOT_POSITIONS_MAX:
             cache.clear()  # shortcut: drop all at the bound; LRU only if this churns
-        cache[mint] = time.monotonic()
+        cache[mint] = ctx.now.timestamp()
 
     def _orders(self, rpc: SolanaRpc, owner: str, ctx: DecoderContext) -> dict:
         """Limit orders, searched only for owners that ever opened one.
@@ -357,25 +331,6 @@ class RaydiumClmmDecoder(Decoder):
             CLMM, [memcmp(0, ORDER_DISC), memcmp(40, owner)]
         )
         return {a.pubkey: _order(a) for a in found}
-
-    def _read_immutables(
-        self, rpc: SolanaRpc, lock_positions: dict[str, str], pools: set[str]
-    ) -> None:
-        """Ranges of locked positions and pool tick spacings, read once per process."""
-        new_locks = [pk for pk in lock_positions if pk not in self._ranges]
-        new_pools = sorted(pools - self._spacing.keys())
-        if not new_locks and not new_pools:
-            return
-        read = rpc.get_multiple_accounts(new_locks + new_pools)
-        for pk in new_locks:
-            if read[pk] is None:
-                raise DecoderLayoutError(f'locked position {pk} not found')
-            pos = _position(read[pk])
-            self._ranges[pk] = (pos.pool, pos.tick_lower, pos.tick_upper)
-        for pool in new_pools:
-            if read[pool] is None:
-                raise DecoderLayoutError(f'pool {pool} not found')
-            self._spacing[pool] = _pool(read[pool]).tick_spacing
 
 
 # ---------------------------------------------------------------- accounts
@@ -399,12 +354,9 @@ def _at_slot(pk: str, slot: int) -> str:
 
 
 def _read_with(
-    ctx: DecoderContext, accounts: dict[str, RawAccount], pk: str, read: RawAccount
+    accounts: dict[str, RawAccount], pk: str, read: RawAccount
 ) -> RawAccount:
     """The copy of `pk` read in the same slot as `read`."""
-    shared = ctx.shared.get(pk)
-    if shared is not None and shared.slot == read.slot:
-        return shared
     account = accounts.get(_at_slot(pk, read.slot))
     if account is None:
         raise DecoderLayoutError(
@@ -413,8 +365,8 @@ def _read_with(
     return account
 
 
-def _clock(ctx: DecoderContext) -> int:
-    clock = ctx.shared.get(CLOCK)
+def _clock(accounts: dict[str, RawAccount]) -> int:
+    clock = accounts.get(CLOCK)
     if clock is None or clock.owner != SYSVAR or len(clock.data) != CLOCK_SIZE:
         raise DecoderLayoutError('clock sysvar missing or malformed')
     return Reader(clock.data, 32).i64()

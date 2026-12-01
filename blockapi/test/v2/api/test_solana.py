@@ -19,8 +19,7 @@ from blockapi.v2.models import (
 
 
 @pytest.fixture(autouse=True)
-def _reset_caches(monkeypatch):
-    monkeypatch.setattr(SolanaApi, 'receipt_decoders', [])
+def _reset_caches():
     SolanaApi._das_cache = {}
     SolanaApi._mint_cache = {}
     SolanaApi._token_accounts_cache = {}
