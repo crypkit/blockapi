@@ -1,0 +1,35 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "7Vu371s4EaWPNDSK7DnkoZfdNPKJtfB9mxUSt86fdsxi"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.4.2",
+    "slot": 476210012
+   },
+   "value": [
+    {
+     "data": [
+      "H9V7u7oW2puqtCREEs4S0wdW7gwtgKM/JO72XtKjcayVwSlxrklWXQsM6HepvK97Ss8S6NGDtOMWoLC2pa301V8s0aR6FYu0/yWN8GQEKjwqg2xUJWfkDnSAp+ckpzJy14CQGe+3mW51QHh9AQAAAAAAAAAAAAAAAAAAAAAAAAAACwzod6m8r3tKzxLo0YO04xagsLalrfTVXyzRpHoVi7QBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 3132000,
+     "owner": "voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj",
+     "rentEpoch": 18446744073709551615,
+     "space": 322
+    }
+   ]
+  },
+  "id": 1
+ }
+}
