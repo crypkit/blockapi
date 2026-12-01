@@ -6,16 +6,21 @@ import attr
 import pytest
 
 from blockapi.test.v2.api.solana_defi.conftest import PREFETCH_CALLS
+from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi import SolanaDefiApi
 from blockapi.v2.api.solana_defi.api import _decode
-from blockapi.v2.api.solana_defi.base import DecoderLayoutError
+from blockapi.v2.api.solana_defi.base import DecoderLayoutError, RawAccount
+from blockapi.v2.api.solana_defi.protocols import kamino_lend
 from blockapi.v2.api.solana_defi.protocols.kamino_lend import (
+    OBLIGATION_DISC,
     SLOTS_PER_YEAR,
     KaminoLendDecoder,
     borrow_rate,
     compound,
+    ctoken_reserve,
     decode_reserve,
 )
+from blockapi.v2.api.solana_defi.rpc import memcmp
 from blockapi.v2.models import AssetType
 
 # Random public wallet found via gPA: vanilla, multiply and leverage
@@ -66,6 +71,30 @@ KAMINO_API = {
 }
 
 
+# Random public wallet found via gPA: one obligation, two withdraw-queue tickets
+# and unstaked kTokens of the same reserve in the wallet.
+QUEUED_OWNER = '3WptyCyWoizMNVX1FQiP4AVSTofuchwNJfpeNz83Zvoy'
+QUEUED_AT = datetime.fromtimestamp(1796145588, timezone.utc)
+CY_USDC_RESERVE = 'C2Wp6bpsVevig3AZ1KSCkgHZhsWfN2tw9eQ4kG9z7U7J'
+CY_USDC_KTOKEN = 'H2B7h13z7FjKcu6q7S77dNBzU5pD2UmXXQ3GNr9Phzk5'
+PYUSD = '2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo'
+MAIN_MARKET_AUTHORITY = '9DrvZvyWh1HuAoZxvYWMvkf2XCzryCpGgHqrMjyDWpmo'  # PDA(lma)
+DEPOSITED = AssetType.DEPOSITED
+QUEUED_EXPECTED = {
+    'GosSSKNrr51i8W3c6QN8mgBQxCzNvi34DFhPFXbE9DiH': {(PYUSD, LEND): 50028891834},
+    CY_USDC_RESERVE: {(USDC, DEPOSITED): 122620555667, (USDC, LEND): 10015840},
+}
+# ctokens * Kamino API reserve `totalSupply` / ctoken supply, minutes earlier.
+QUEUED_API = {(USDC, DEPOSITED): 122620243996, (USDC, LEND): 10015815}
+
+
+@pytest.fixture(autouse=True)
+def _ctoken_cache():
+    kamino_lend._ctoken_reserves.clear()
+    yield
+    kamino_lend._ctoken_reserves.clear()
+
+
 @pytest.fixture
 def api():
     api = SolanaDefiApi()
@@ -91,7 +120,8 @@ def amounts(pools):
 
 
 def test_obligations_of_every_type(api, fetched):
-    assert fetched.data['rpc_calls'] == 2 + PREFETCH_CALLS
+    # obligations, tickets, 2x token accounts, wallet mints, reserves
+    assert fetched.data['rpc_calls'] == 6 + PREFETCH_CALLS
     pools = api.parse_pools(fetched).data
 
     assert amounts(pools) == EXPECTED
@@ -116,15 +146,18 @@ def test_matches_kamino_api(api, fetched):
 def test_wallet_without_obligations(api, solana_rpc_replay):
     solana_rpc_replay('kamino_lend')
     fetched = api.fetch_pools(EMPTY_OWNER)
-    assert fetched.data['rpc_calls'] == 1
+    assert fetched.data['rpc_calls'] == 5  # + tickets, token accounts, mints
     assert api.parse_pools(fetched).data == []
 
 
 def test_shared_reserves_are_not_refetched(api, fetched):
     ctx = api._context(None, FETCHED_AT, shared=_decode(fetched.extra['shared']))
+    ctx = attr.evolve(ctx, token_accounts=lambda owner: [])
 
     class NoRpc:
         def get_program_accounts(self, program, filters):
+            if filters[0] != memcmp(0, OBLIGATION_DISC):
+                return []
             return list(_decode(fetched.extra['sol_kamino']).values())
 
     KaminoLendDecoder().fetch(NoRpc(), OWNER, ctx)  # no get_multiple_accounts
@@ -174,5 +207,57 @@ def test_layout_change_raises(api, fetched):
 
 def test_missing_reserve_raises(api, fetched):
     del fetched.extra['shared'][SOL_RESERVE]
+    with pytest.raises(DecoderLayoutError):
+        api.parse_pools(fetched)
+
+
+def test_queued_and_wallet_ctokens(api, solana_rpc_replay):
+    solana_rpc_replay('kamino_lend/outside')
+    fetched = api.fetch_pools(QUEUED_OWNER)
+    fetched.time = QUEUED_AT
+    # + the kToken -> reserve gPA and the queued reserve's market
+    assert fetched.data['rpc_calls'] == 8 + PREFETCH_CALLS
+    pools = api.parse_pools(fetched).data
+
+    assert amounts(pools) == QUEUED_EXPECTED
+    queued = next(p for p in pools if p.pool_info.pool_id == CY_USDC_RESERVE)
+    assert queued.pool_info.name == 'Institutional CY Market'
+    for key, api_amount in QUEUED_API.items():
+        ours = amounts([queued])[CY_USDC_RESERVE][key]
+        assert ours == pytest.approx(api_amount, rel=1e-5)
+
+
+def test_claims_ktokens_by_market_authority():
+    decoder = KaminoLendDecoder()
+    ktoken = MintInfo(6, SolanaApi.TOKEN_PROGRAM_ID, MAIN_MARKET_AUTHORITY)
+    assert decoder.claims_mint(CY_USDC_KTOKEN, ktoken)
+    assert not decoder.claims_mint(USDC, attr.evolve(ktoken, mint_authority=OWNER))
+    assert not decoder.claims_mint(CY_USDC_KTOKEN, attr.evolve(ktoken, decimals=0))
+    assert not decoder.claims_mint(USDC, attr.evolve(ktoken, mint_authority=None))
+
+
+def test_ktoken_reserve_lookup_is_cached():
+    calls = []
+
+    class Rpc:
+        def get_program_accounts(self, program, filters, data_slice=None):
+            calls.append(filters)
+            return [RawAccount(CY_USDC_RESERVE, kamino_lend.PROGRAM, b'', 0)]
+
+    assert ctoken_reserve(Rpc(), CY_USDC_KTOKEN) == CY_USDC_RESERVE
+    assert ctoken_reserve(Rpc(), CY_USDC_KTOKEN) == CY_USDC_RESERVE
+    assert len(calls) == 1
+
+
+def test_wallet_ktokens_of_another_owner_raise(api, solana_rpc_replay):
+    solana_rpc_replay('kamino_lend/outside')
+    fetched = api.fetch_pools(QUEUED_OWNER)
+    accounts = fetched.extra['sol_kamino']
+    held = next(
+        a for a in accounts.values() if a['owner'] == SolanaApi.TOKEN_PROGRAM_ID
+    )
+    data = bytearray(base64.b64decode(held['data']))
+    data[32:64] = bytes(32)
+    held['data'] = base64.b64encode(data).decode()
     with pytest.raises(DecoderLayoutError):
         api.parse_pools(fetched)

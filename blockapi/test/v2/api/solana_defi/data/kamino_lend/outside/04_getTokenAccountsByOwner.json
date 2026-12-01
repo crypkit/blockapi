@@ -1,0 +1,117 @@
+{
+ "method": "getTokenAccountsByOwner",
+ "params": [
+  "3WptyCyWoizMNVX1FQiP4AVSTofuchwNJfpeNz83Zvoy",
+  {
+   "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  },
+  {
+   "encoding": "jsonParsed"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476247389,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "39yc3oV81UMGGs3PA7b6eYUjAQUiqbn2vLtsRFnBXtTx",
+     "account": {
+      "lamports": 2192400,
+      "data": {
+       "program": "spl-token-2022",
+       "parsed": {
+        "info": {
+         "extensions": [
+          {
+           "extension": "immutableOwner"
+          },
+          {
+           "extension": "transferFeeAmount",
+           "state": {
+            "withheldAmount": 0
+           }
+          },
+          {
+           "extension": "transferHookAccount",
+           "state": {
+            "transferring": false
+           }
+          }
+         ],
+         "isNative": false,
+         "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+         "owner": "3WptyCyWoizMNVX1FQiP4AVSTofuchwNJfpeNz83Zvoy",
+         "state": "initialized",
+         "tokenAmount": {
+          "amount": "0",
+          "decimals": 6,
+          "uiAmount": 0.0,
+          "uiAmountString": "0"
+         }
+        },
+        "type": "account"
+       },
+       "space": 187
+      },
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 187
+     }
+    },
+    {
+     "pubkey": "788a7ysGuej6Lurg4NWb1BCFCzaAhj2M8FbAnDtRFjp3",
+     "account": {
+      "lamports": 2192400,
+      "data": {
+       "program": "spl-token-2022",
+       "parsed": {
+        "info": {
+         "extensions": [
+          {
+           "extension": "immutableOwner"
+          },
+          {
+           "extension": "transferFeeAmount",
+           "state": {
+            "withheldAmount": 0
+           }
+          },
+          {
+           "extension": "transferHookAccount",
+           "state": {
+            "transferring": false
+           }
+          }
+         ],
+         "isNative": false,
+         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+         "owner": "3WptyCyWoizMNVX1FQiP4AVSTofuchwNJfpeNz83Zvoy",
+         "state": "initialized",
+         "tokenAmount": {
+          "amount": "579971591004",
+          "decimals": 6,
+          "uiAmount": 579971.591004,
+          "uiAmountString": "579971.591004"
+         }
+        },
+        "type": "account"
+       },
+       "space": 187
+      },
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 187
+     }
+    }
+   ]
+  },
+  "id": 4
+ }
+}
