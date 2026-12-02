@@ -48,6 +48,7 @@ def solana_rpc_replay(requests_mock):
     method + params; an unrecorded call fails the test. getMultipleAccounts and
     getAssetBatch are also answered key by key from any recorded batch, so a
     batch may combine keys recorded in several calls."""
+    unrecorded = []  # decoder isolation would swallow the raise below
 
     def replay(protocol: str):
         records = _load(SHARED_DIR, DATA_DIR / protocol)
@@ -79,9 +80,11 @@ def solana_rpc_replay(requests_mock):
             if method == 'getAssetBatch' and set(params['ids']) <= assets.keys():
                 result = [assets[m] for m in params['ids'] if assets[m]]
                 return {'jsonrpc': '2.0', 'result': result, 'id': body['id']}
+            unrecorded.append(key[:500])
             raise AssertionError(f'unrecorded RPC call: {key[:500]}')
 
         requests_mock.post(ANY, json=respond)
         return requests_mock
 
-    return replay
+    yield replay
+    assert not unrecorded, unrecorded
