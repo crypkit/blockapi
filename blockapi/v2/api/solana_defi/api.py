@@ -91,7 +91,10 @@ class SolanaDefiApi(SolanaApi):
                 incomplete[pid] = _error(e)
 
         mints = [i.raw['mint'] for ps in parsed.values() for p in ps for i in p.items]
-        ctx.mints(mints, strict=False)
+        try:  # batch prefetch; `_with_coins` reads and fails per protocol
+            ctx.mints(mints, strict=False)
+        except Exception as e:
+            logger.warning('Solana mint prefetch failed: %s', e)
         self._fetch_das_assets(mints, retry=rpc.retry)
         pools = []
         for pid, ps in parsed.items():

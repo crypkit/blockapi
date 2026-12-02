@@ -408,6 +408,35 @@ def test_token_accounts_are_reused_from_the_wallet_fetch(requests_mock, monkeypa
     assert requests_mock.call_count == sent + 4
 
 
+class BrokenReceiptDecoder(StubDecoder):
+    def receipt_mints(self, rpc, mints):
+        raise ApiException('catalog read failed')
+
+
+def test_wallet_keeps_receipts_of_a_failing_claim(requests_mock):
+    """A receipt decoder's catalog read failing must not fail the wallet."""
+    _wallet_rpc(requests_mock)
+    api = SolanaApi(receipt_decoders=[BrokenReceiptDecoder('d'), ReceiptDecoder('e')])
+    fetched = api.fetch_balances(OWNER)
+    assert fetched.extra['receipt_mints'] == [RECEIPT_MINT]
+
+
+def test_token_account_cache_expiry_keeps_wallets_apart(requests_mock, monkeypatch):
+    def respond(request, context):
+        owner = request.json()['params'][0]
+        return {'result': {'context': {'slot': 1}, 'value': [{'pubkey': owner}]}}
+
+    requests_mock.post(ANY, json=respond)
+    api = SolanaApi()
+    api._get_token_accounts(OWNER)
+    later = time.monotonic() + SolanaApi.TOKEN_ACCOUNTS_TTL_SECONDS
+    monkeypatch.setattr(time, 'monotonic', lambda: later)
+    api._get_token_accounts(MAX_LOCK)  # expires OWNER's entry
+
+    spl, _ = api._get_token_accounts(OWNER)
+    assert spl['result']['value'] == [{'pubkey': OWNER}]
+
+
 SPYX = 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W'  # SP500 xStock, Token-2022
 SPYX_SWITCH = 1793454300  # newMultiplierEffectiveTimestamp in the fixture
 

@@ -8,6 +8,7 @@ harvest (simulated `deposit(0)`) exactly.
 """
 
 from collections import Counter
+from typing import Optional
 
 import attr
 
@@ -105,8 +106,8 @@ class RaydiumAmmDecoder(Decoder):
     )
 
     # Immutable, cached for the process (else one gPA per LP mint and run):
-    # lp mint -> (pool, vault0, vault1).
-    _pools: dict[str, tuple[str, str, str]] = {}
+    # lp mint -> (pool, vault0, vault1), None for a mint without a pool.
+    _pools: dict[str, Optional[tuple[str, str, str]]] = {}
 
     def receipt_mints(self, rpc, mints):
         return {m for m, info in mints.items() if _is_lp(info)}
@@ -131,9 +132,10 @@ class RaydiumAmmDecoder(Decoder):
         lp_mints = {m for _, m, _ in held} | {f.lp_mint for f in farms.values()}
         infos = ctx.mints(lp_mints)
         pools = [
-            self._pool_keys(rpc, m, infos[m].mint_authority)
+            p
             for m in sorted(lp_mints)
             if _is_lp(infos[m])
+            and (p := self._pool_keys(rpc, m, infos[m].mint_authority))
         ]
         keys = [
             *(k for p in pools for k in p),
@@ -159,6 +161,8 @@ class RaydiumAmmDecoder(Decoder):
         held = Counter()
         for pk, mint, amount in self.receipts(ctx):
             if mint not in pools:
+                if self._pools.get(mint, ()) is None:
+                    continue  # not an LP, see _pool_keys
                 raise DecoderLayoutError(f'{pk}: no pool for LP mint {mint}')
             held[mint] += amount
         for mint, lp in sorted(held.items()):
@@ -217,8 +221,9 @@ class RaydiumAmmDecoder(Decoder):
                 amounts[mint, AssetType.REWARDS] += amount
         return make_pool(self.protocol, ledger.pubkey, name, amounts)
 
-    def _pool_keys(self, rpc, lp_mint, authority) -> tuple[str, str, str]:
-        """(pool, vault0, vault1) of an LP mint: one gPA the first time per process."""
+    def _pool_keys(self, rpc, lp_mint, authority) -> Optional[tuple[str, str, str]]:
+        """(pool, vault0, vault1) of an LP mint: one gPA the first time per process.
+        None without a pool: anyone can set their mint's authority to the PDA."""
         if lp_mint not in self._pools:
             if authority == AMM_AUTHORITY:
                 # dataSize + lp mint: AMM v4 has no discriminator to filter on.
@@ -227,6 +232,9 @@ class RaydiumAmmDecoder(Decoder):
             else:
                 filters = [memcmp(0, CPMM_DISC), memcmp(CPMM_LP_MINT_AT, lp_mint)]
                 found = rpc.get_program_accounts(CPMM, filters)
+            if not found:
+                self._pools[lp_mint] = None
+                return None
             if len(found) != 1:
                 raise DecoderLayoutError(f'{len(found)} pools for LP mint {lp_mint}')
             r = Reader(found[0].data)

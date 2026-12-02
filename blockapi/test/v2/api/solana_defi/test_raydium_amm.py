@@ -6,7 +6,11 @@ from requests_mock import ANY
 
 from blockapi.v2.api import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import DecoderLayoutError
-from blockapi.v2.api.solana_defi.protocols.raydium_amm import RaydiumAmmDecoder
+from blockapi.v2.api.solana_defi.protocols.raydium_amm import (
+    AMM_AUTHORITY,
+    RaydiumAmmDecoder,
+)
+from blockapi.v2.api.solana_defi.rpc import SolanaRpc
 from blockapi.v2.models import AssetType
 
 # Public wallets found via the LP mints' token accounts and the farm ledgers.
@@ -160,3 +164,17 @@ def test_wallet_without_lp_or_farms_returns_empty(api, requests_mock):
     # 2 token-account reads (shared in production) + 3 farm gPAs
     assert fetched.data['rpc_calls'] == 5
     assert api.parse_pools(fetched).data == []
+
+
+def test_lp_authority_mint_without_pool_is_not_an_lp(api, requests_mock):
+    """Anyone can set their mint's authority to the AMM PDA: no pool, no LP."""
+    empty = {'result': {'context': {'slot': 1}, 'value': []}}
+    requests_mock.post(ANY, json=empty)
+    decoder = RaydiumAmmDecoder()
+    rpc = SolanaRpc(api)
+    forged = 'Forged1111111111111111111111111111111111111'
+
+    assert decoder._pool_keys(rpc, forged, AMM_AUTHORITY) is None
+    sent = requests_mock.call_count
+    assert decoder._pool_keys(rpc, forged, AMM_AUTHORITY) is None
+    assert requests_mock.call_count == sent  # the miss is cached

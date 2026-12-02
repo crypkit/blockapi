@@ -161,6 +161,8 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     # Mints without a ScaledUiAmount extension (its multiplier changes over time).
     # The mint authority is cached too: stable for the program-owned receipt mints
     # the DeFi decoders match on.
+    # shortcut: unbounded like _das_cache (spam mints accumulate per process);
+    # bound it if chaingate memory grows.
     _mint_cache: dict[str, MintInfo] = {}
     # (RPC url, address) -> (monotonic time, both getTokenAccountsByOwner
     # responses), so SolanaDefiApi reuses the wallet read of the same sync: the
@@ -287,9 +289,9 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
             )
             for program in (self.TOKEN_PROGRAM_ID, self.TOKEN_2022_PROGRAM_ID)
         )
-        for key, (stored_at, _) in list(cache.items()):
+        for old, (stored_at, _) in list(cache.items()):
             if now - stored_at >= self.TOKEN_ACCOUNTS_TTL_SECONDS:
-                cache.pop(key, None)
+                cache.pop(old, None)
         cache[key] = (now, responses)
         return responses
 
@@ -336,15 +338,20 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         now = datetime.now(timezone.utc)
         infos = self._fetch_mints((m for _, m, _ in held), now, retry=retry)
         rpc = SolanaRpc(self)
-        return sorted(
-            set().union(
-                *(
-                    d.receipt_mints(rpc, infos)
-                    for d in self.receipt_decoders
-                    if d.receipt_mints
+        claimed = set()
+        for d in self.receipt_decoders:
+            if not d.receipt_mints:
+                continue
+            try:  # its catalog read can fail; the wallet must still sync
+                claimed |= d.receipt_mints(rpc, infos)
+            except Exception as e:
+                # Its receipts stay in the wallet; its pools fail the same way.
+                logger.warning(
+                    'Solana receipt mints of %s failed: %s',
+                    d.protocol.protocol_id,
+                    e,
                 )
-            )
-        )
+        return sorted(claimed)
 
     @classmethod
     def fungible_tokens(
