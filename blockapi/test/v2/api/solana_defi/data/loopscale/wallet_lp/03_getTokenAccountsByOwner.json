@@ -51,49 +51,6 @@
       "rentEpoch": 18446744073709551615,
       "space": 170
      }
-    },
-    {
-     "pubkey": "G8gTGx1UaRXU9c89skznFNXBkEWk1XsXuwW1t22LMV2K",
-     "account": {
-      "lamports": 1559560,
-      "data": {
-       "program": "spl-token-2022",
-       "parsed": {
-        "info": {
-         "extensions": [
-          {
-           "extension": "immutableOwner"
-          },
-          {
-           "extension": "transferHookAccount",
-           "state": {
-            "transferring": false
-           }
-          },
-          {
-           "extension": "pausableAccount"
-          }
-         ],
-         "isNative": false,
-         "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
-         "owner": "n6gVMVATVhDWeo3hgdujETY4NbXrZAoTfbVZz3ozerU",
-         "state": "initialized",
-         "tokenAmount": {
-          "amount": "650000",
-          "decimals": 6,
-          "uiAmount": 0.65,
-          "uiAmountString": "0.65"
-         }
-        },
-        "type": "account"
-       },
-       "space": 179
-      },
-      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-      "executable": false,
-      "rentEpoch": 18446744073709551615,
-      "space": 179
-     }
     }
    ]
   },

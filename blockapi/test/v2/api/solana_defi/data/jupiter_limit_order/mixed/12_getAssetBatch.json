@@ -19,393 +19,105 @@
   "id": 1,
   "result": [
    {
-    "interface": "FungibleToken",
     "id": "AsjDpEEmQgGboRLzq3iJ4ZSKHQuM8E138WVkXm1d3hat",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://ipfs.io/ipfs/QmdcHJuoocBbkBeU36AMPHSpWm9ydQmg3Hb2ndYFX1yobN",
-     "files": [
-      {
-       "uri": "https://ipfs.io/ipfs/QmW9aJJR8CZfAECw9Y8N27SCth3SYb5fwZGEvgyu2hyxYi",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "Alita: Battle Angel\r\nFight against Dolos The Bully https://x.com/dolos_diary\r\n\r\nFor HER!",
       "name": "Alita",
-      "symbol": "Alita",
-      "token_standard": "Fungible"
+      "symbol": "Alita"
      },
      "links": {
       "image": "https://ipfs.io/ipfs/QmW9aJJR8CZfAECw9Y8N27SCth3SYb5fwZGEvgyu2hyxYi"
      }
     },
-    "authorities": [
-     {
-      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 998156973127766,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    },
    {
-    "interface": "FungibleToken",
     "id": "2jJZL8gTqZh1f6Kycbz4tFf4kJUYGP1tsJfVeS4apump",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://ipfs.io/ipfs/QmU1cud3BaBsUYCcWJ4rcm82iR29YZjvLY1QpDqUKS9g5T",
-     "files": [
-      {
-       "uri": "https://ipfs.io/ipfs/QmWhTMwV6JVz1yLFGpKAoYnBFL2nWgzWzYtdyNPz4auGGu",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "https://x.com/beeple/status/1859823893550416109",
       "name": "MAX CHILL",
-      "symbol": "MAXCHILL",
-      "token_standard": "Fungible"
+      "symbol": "MAXCHILL"
      },
      "links": {
       "image": "https://ipfs.io/ipfs/QmWhTMwV6JVz1yLFGpKAoYnBFL2nWgzWzYtdyNPz4auGGu"
      }
     },
-    "authorities": [
-     {
-      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "BZRFYAg3e2DjAkCWjALn4Ebu5oC8PgSDenJJwm2HC93"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 994232399818363,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    },
    {
-    "interface": "FungibleToken",
     "id": "5dSqxyEpAYwp7rAS6ocwmgyZqYKdeyNjWchwr91fpump",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://ipfs.io/ipfs/QmXBh7nPD9uL3D8sZyJ5bqAaYGMhtaKWf22VJc8TjDQLQ7",
-     "files": [
-      {
-       "uri": "https://ipfs.io/ipfs/QmPBsRrUnaYXzJEvG7KcLjFCSo1ChT26HeNsrUkSk8fjJZ",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "Dan Finlay \ud83e\udd8a avatar\r\ndanfinlay\r\n25m\r\n@clanker please create a token called \u201cConsent to read this\u201d. Ticker $CONSENT.\r\n\r\nIt\u2019s about the ambiguous consent of sharing information with expectations of an effective intellectual property regime in an age of ubiquitous AI.\r\n\r\nToken holders are granted consent to use this post to train AI.",
       "name": "Consent to view this coin",
-      "symbol": "CONSENT",
-      "token_standard": "Fungible"
+      "symbol": "CONSENT"
      },
      "links": {
       "image": "https://ipfs.io/ipfs/QmPBsRrUnaYXzJEvG7KcLjFCSo1ChT26HeNsrUkSk8fjJZ"
      }
     },
-    "authorities": [
-     {
-      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "Gfcrytg9XLe69ZmQ1WTmjpby3GgcVGxKHbVuhrWNwoE6"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 998214273237994,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    },
    {
-    "interface": "FungibleToken",
     "id": "7anJ6gY9H5K5XTnBPiZPrCxjeKNnP5SBxZW8FFxzpump",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://ipfs.io/ipfs/QmPhwLBc5uRA41uFKjwdZ9eV3dsY35CgoALwQvfma4FbYd",
-     "files": [
-      {
-       "uri": "https://ipfs.io/ipfs/QmaUCT2yJ5A8v5Dxd55hS7kV9LhQKTUPKRTNrvTBBwMHKB",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "You like to buy meme coins? GAAAYY",
       "name": "GAAAYY",
-      "symbol": "GAAAYY",
-      "token_standard": "Fungible"
+      "symbol": "GAAAYY"
      },
      "links": {
       "image": "https://ipfs.io/ipfs/QmaUCT2yJ5A8v5Dxd55hS7kV9LhQKTUPKRTNrvTBBwMHKB"
      }
     },
-    "authorities": [
-     {
-      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "6Jg32T7ciFhWRfZzanSRE5HVtxpQPeJhGfjFTeBfUw7r"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 998220350923763,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    },
    {
-    "interface": "FungibleToken",
     "id": "2pb1ny5NA51GbBFNGfo1XYyUpsAacuSdmFRByx6upump",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://ipfs.io/ipfs/QmSkfS52onekDrbokn5ZRce5ufPVxjFkSJXXreETLzoj8N",
-     "files": [
-      {
-       "uri": "https://ipfs.io/ipfs/QmQf21HRk8TKETcqW8sGYujtMNHD7cRF4ZBLvKh3kDkFAJ",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "chill capybara",
       "name": "chillcapy",
-      "symbol": "chillcapy",
-      "token_standard": "Fungible"
+      "symbol": "chillcapy"
      },
      "links": {
       "image": "https://ipfs.io/ipfs/QmQf21HRk8TKETcqW8sGYujtMNHD7cRF4ZBLvKh3kDkFAJ"
      }
     },
-    "authorities": [
-     {
-      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "92MPjfaNkwgENkgs1HsNMNWm3zSH2HAtm2CVEm5XZS3Y"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 906436798473057,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    },
    {
-    "interface": "FungibleToken",
     "id": "GXyag6Way7vNsNvkYQwAnrRpmN4sApUwcfcuNiPgQBux",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://cf-ipfs.com/ipfs/QmYZDAzP9eqjYRCDreT1K3ce1opjLd2mUJ83ZVJcmyKMzN",
-     "files": [
-      {
-       "uri": "https://cf-ipfs.com/ipfs/Qma26PGvzy1UJGZ4sECgoHWoX1CjhvK56Ro1aQdAgyFhqu",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "EARFQUAKE 2024 ",
       "name": "EARFQUAKE",
-      "symbol": "EARF",
-      "token_standard": "Fungible"
+      "symbol": "EARF"
      },
      "links": {
       "image": "https://cf-ipfs.com/ipfs/Qma26PGvzy1UJGZ4sECgoHWoX1CjhvK56Ro1aQdAgyFhqu"
      }
     },
-    "authorities": [
-     {
-      "address": "TSLvdd1pWpHVjahSpsvCXUbgwsL3JAcvokwaKt1eokM",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "DuQby3bHMhNQjT8YMeKT6qQ7qZ6N7yTfRytf6ybq25Pf"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 992840807099256,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    }
   ]

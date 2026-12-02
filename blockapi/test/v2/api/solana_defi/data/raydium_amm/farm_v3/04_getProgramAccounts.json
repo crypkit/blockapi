@@ -31,20 +31,6 @@
    },
    "value": [
     {
-     "pubkey": "9VwSJ3gu24fGwnMN81knXf46odFuhHQQXUuhEADYqUKc",
-     "account": {
-      "lamports": 1503360,
-      "data": [
-       "AQAAAAAAAACnrd2Gb5nBVL/zxA+VhYZKB18cu+W5OFtmymLFe7I8M8LncrJsaZuF6BTed0BBIOywIMv821dvpL23n48ULzACAAAAAAAAAAAAAAAAAAAAAA==",
-       "base64"
-      ],
-      "owner": "EhhTKczWMGQt46ynNeRX1WfeagwwJd7ufHvCDjRxjo5Q",
-      "executable": false,
-      "rentEpoch": 18446744073709551615,
-      "space": 88
-     }
-    },
-    {
      "pubkey": "HcJXu98cKRRGCsmrW6mZBT7MUs9UsSrez3Y6C7zLni2d",
      "account": {
       "lamports": 2505600,

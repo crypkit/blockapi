@@ -2,9 +2,7 @@
  "method": "getMultipleAccounts",
  "params": [
   [
-   "5CqnBMcFyWPbLJksweKyJ6zFWeNGVwqjVMD69zLaBYBE",
    "2Z1uDtK4pHtZhHti1a9dazfht7SdY8khbA2LGGNxnDkF",
-   "7h7hESc62mhfVrjsefA3WCQgyscYJCfSddE77DfeLszb",
    "7cYnLSqAp4kkAyd17E3sbyh8MHeoeuVHg5EfT2ZkVtC4",
    "CUn3aQZdxsPKyjMr1RjFdvUGYGWrxQn2BSmYPGD8Hv5G"
   ],
@@ -21,8 +19,6 @@
     "slot": 476241216
    },
    "value": [
-    null,
-    null,
     null,
     null,
     null

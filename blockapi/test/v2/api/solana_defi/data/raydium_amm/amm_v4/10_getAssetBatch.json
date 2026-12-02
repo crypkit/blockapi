@@ -14,71 +14,22 @@
   "jsonrpc": "2.0",
   "result": [
    {
-    "interface": "FungibleToken",
     "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://bafkreihwqhounu3cdwgvk2gc2dqcinpntlccbo3xcy4xuerd24yndldl5q.ipfs.nftstorage.link",
-     "files": [
-      {
-       "uri": "https://bafkreibk3covs5ltyqxa272uodhculbr6kea6betidfwy3ajsav2vjzyum.ipfs.nftstorage.link",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "Popular meme Dogwifhat vibes wif frens onchain @Dogwifcoin on X",
       "name": "dogwifhat",
-      "symbol": "$WIF",
-      "token_standard": "Fungible"
+      "symbol": "$WIF"
      },
      "links": {
       "image": "https://bafkreibk3covs5ltyqxa272uodhculbr6kea6betidfwy3ajsav2vjzyum.ipfs.nftstorage.link"
      }
     },
-    "authorities": [
-     {
-      "address": "wifq4CRwpXCK8NYtKNsQAYoDethT1aR7R1DaKCLFgAd",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "5HQXBkitS3ycKMKfaJTQdGzs5CGEZyGyMg8fJffngs58"
-    },
-    "mutable": false,
-    "burnt": false,
     "token_info": {
      "supply": 998836278859927,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
-   },
-   null
+   }
   ],
   "id": 10
  }

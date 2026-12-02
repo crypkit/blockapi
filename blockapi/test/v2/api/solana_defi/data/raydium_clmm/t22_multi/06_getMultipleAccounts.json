@@ -2,8 +2,7 @@
  "method": "getMultipleAccounts",
  "params": [
   [
-   "So11111111111111111111111111111111111111112",
-   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+   "So11111111111111111111111111111111111111112"
   ],
   {
    "encoding": "base64"
@@ -25,17 +24,6 @@
      ],
      "executable": false,
      "lamports": 1934812244854,
-     "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-     "rentEpoch": 18446744073709551615,
-     "space": 82
-    },
-    {
-     "data": [
-      "AQAAAJj+huiNm+Lqi8HMpIeLKYjCQPUrhCS/tA7Rot3LXhmb9EFSdMDIHQAGAQEAAABicKqKWcWUBbRShshncubNEm6bil06OFNtN/e0FOi2Zw==",
-      "base64"
-     ],
-     "executable": false,
-     "lamports": 563551958138,
      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
      "rentEpoch": 18446744073709551615,
      "space": 82

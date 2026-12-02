@@ -13,72 +13,20 @@
   "jsonrpc": "2.0",
   "result": [
    {
-    "interface": "Custom",
     "id": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "interface": "Custom",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R/logo.png",
-     "files": [
-      {
-       "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R/logo.png",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
       "name": "Raydium",
       "symbol": "RAY"
      },
      "links": {
       "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R/logo.png"
-     },
-     "category": "image"
-    },
-    "authorities": [
-     {
-      "address": "7nJGERf1LZpjn4uTfcDZLJ6YRtvdSExAB9uK851zT6do",
-      "scopes": [
-       "full"
-      ]
      }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
     },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "2AXXcN6oN9bBT5owwmTH53C7QHUXvhLeu718Kqt8rvY2"
-    },
-    "supply": {
-     "print_max_supply": 0,
-     "print_current_supply": 0,
-     "edition_nonce": 254
-    },
-    "mutable": true,
-    "burnt": false,
     "token_info": {
      "supply": 554997258481238,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+     "decimals": 6
     }
    }
   ],

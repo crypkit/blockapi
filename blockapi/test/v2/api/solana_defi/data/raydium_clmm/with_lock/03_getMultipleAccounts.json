@@ -2,9 +2,6 @@
  "method": "getMultipleAccounts",
  "params": [
   [
-   "7jWZ6ph3Hxr2kvvAuZ9GUp5D13Keo1ZH7ag1BuGeLejd",
-   "3ztKjKDpcVmsPsxDKxw92pMGiPtwEjeuRC7dPyymmQ5f",
-   "3Ww5kGra7uhi8JeypRC2Ssnb8pyp6FZv2tLwenWUfK9A",
    "FxDn9fgkmhrVmogL61x53aKMs85ZLrNTTd5whqJdALxY",
    "BFk8vbm6RBRzFFiuuDU1fza68Cxfk5pNWqCNNNuHh1aX"
   ],
@@ -21,29 +18,6 @@
     "slot": 476241018
    },
    "value": [
-    null,
-    {
-     "data": [
-      "Rm+WfuYPGXX/SoiKaB/w6+umBQdkWP+qqtU+NV/vpdVfXIfL/yv70ZYh1JVdbeHakM66qHsntJxCBHrU6LhjL8c3Ox5+9Rs/afjq/v+s+v7/l6lIawAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-      "base64"
-     ],
-     "executable": false,
-     "lamports": 2846640,
-     "owner": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
-     "rentEpoch": 18446744073709551615,
-     "space": 281
-    },
-    {
-     "data": [
-      "NBcFB6pabNX7COq+CP6sGWC27D0MeDslird41fkAz+odKMcDPFterN2Kh8co+AVE4AV8BRDmwUgZkeD9sYXWzochFkezgr2pZDbuIiSMw+Lfta2YG9y4KYe0Nz5SRoDt4cy66lQ71TB7vYbA+VKTEGl0Pmlfpzv9OtFzljhY27cXL8nDdVEj4Ch1bBZBm80jmA+EUP0lTOCyvAZ1hZyBBceFbfk6fKQG668CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-      "base64"
-     ],
-     "executable": false,
-     "lamports": 2568240,
-     "owner": "LockrWmn6K5twhz3y9w1dQERbmgSaRkfnTeTKbpofwE",
-     "rentEpoch": 18446744073709551615,
-     "space": 241
-    },
     null,
     null
    ]

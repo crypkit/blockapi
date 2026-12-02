@@ -17,211 +17,54 @@
   "id": 1,
   "result": [
    {
-    "interface": "FungibleToken",
     "id": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://storage.googleapis.com/token-metadata/JitoSOL.json",
-     "files": [
-      {
-       "uri": "https://storage.googleapis.com/token-metadata/JitoSOL-256.png",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
-      "description": "MEV-Powered Liquid Staking Token",
       "name": "Jito Staked SOL",
-      "symbol": "JitoSOL",
-      "token_standard": "Fungible"
+      "symbol": "JitoSOL"
      },
      "links": {
       "image": "https://storage.googleapis.com/token-metadata/JitoSOL-256.png"
      }
     },
-    "authorities": [
-     {
-      "address": "EDGARWktv3nDxRYjufjdbZmryqGXceaFPoPpbUzdpqED",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "2uoKbPEidR7KAMYtY4x7xdkHXWqYib5k4CutJauSL3Mc"
-    },
-    "mutable": true,
-    "burnt": false,
     "token_info": {
      "supply": 7687935454396984,
-     "decimals": 9,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-     "mint_authority": "6iQKfEyhr3bZMotVkW6beNZz5CPAkiwvgV2CTje9pVSS"
+     "decimals": 9
     }
    },
-   null,
    {
-    "interface": "Custom",
     "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png",
-     "files": [
-      {
-       "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
       "name": "USD Coin",
       "symbol": "USDC"
      },
      "links": {
       "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
-     },
-     "category": "image"
-    },
-    "authorities": [
-     {
-      "address": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9",
-      "scopes": [
-       "full"
-      ]
      }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
     },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "2w4A1eGyjRutakyFdmVyBiLPf98qKxNTC2LpuwhaCruZ"
-    },
-    "supply": {
-     "print_max_supply": 0,
-     "print_current_supply": 0,
-     "edition_nonce": 252
-    },
-    "mutable": true,
-    "burnt": false,
     "token_info": {
      "supply": 8511588796109841,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-     "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
-     "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar"
+     "decimals": 6
     }
    },
    {
-    "interface": "Custom",
     "id": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+    "interface": "Custom",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "",
-     "files": [
-      {
-       "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So/logo.png",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
       "name": "Marinade staked SOL (mSOL)",
       "symbol": "mSOL"
      },
      "links": {
       "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So/logo.png"
-     },
-     "category": "image"
-    },
-    "authorities": [
-     {
-      "address": "3JLPCS1qM2zRw3Dp6V4hZnYHd4toMNPkNesXdX9tg6KM",
-      "scopes": [
-       "full"
-      ]
      }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
     },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "BEmUSjqs7mpgaSXw6QdrePfTsD8aQHbdtnqUxa63La6E"
-    },
-    "supply": {
-     "print_max_supply": 0,
-     "print_current_supply": 0,
-     "edition_nonce": 253
-    },
-    "mutable": true,
-    "burnt": false,
     "token_info": {
      "supply": 1558382538715245,
-     "decimals": 9,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-     "mint_authority": "3JLPCS1qM2zRw3Dp6V4hZnYHd4toMNPkNesXdX9tg6KM"
+     "decimals": 9
     }
    }
   ]

@@ -14,138 +14,37 @@
   "jsonrpc": "2.0",
   "result": [
    {
-    "interface": "FungibleToken",
     "id": "3ZLekZYq2qkZiSpnSvabjit34tUkjSwD1JFuW9as9wBG",
+    "interface": "FungibleToken",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://bafkreiczg4odtqv3mzbycvdvexssfy3f72xjrqwnr2tpactpfgdcm6rgnu.ipfs.w3s.link",
-     "files": [
-      {
-       "uri": "https://bafkreiekxdv4uxm7ctijvj7wql6bto3cokws6xvfdbg7ylrvt2vtimnqri.ipfs.w3s.link",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
       "name": "NEAR",
-      "symbol": "NEAR",
-      "token_standard": "Fungible"
+      "symbol": "NEAR"
      },
      "links": {
       "image": "https://bafkreiekxdv4uxm7ctijvj7wql6bto3cokws6xvfdbg7ylrvt2vtimnqri.ipfs.w3s.link"
      }
     },
-    "authorities": [
-     {
-      "address": "FvULawNPGBbuwYus74ECaQoV1oH9Tk6XPN7VPN51NYds",
-      "scopes": [
-       "full"
-      ]
-     }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
-    },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token"
-    },
-    "mutable": true,
-    "burnt": false,
     "token_info": {
      "supply": 3031977219227596,
-     "decimals": 9,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-     "mint_authority": "FvULawNPGBbuwYus74ECaQoV1oH9Tk6XPN7VPN51NYds"
+     "decimals": 9
     }
    },
    {
-    "interface": "Custom",
     "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
     "content": {
-     "$schema": "https://schema.metaplex.com/nft1.0.json",
-     "json_uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png",
-     "files": [
-      {
-       "uri": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png",
-       "mime": "image/png"
-      }
-     ],
      "metadata": {
       "name": "USD Coin",
       "symbol": "USDC"
      },
      "links": {
       "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
-     },
-     "category": "image"
-    },
-    "authorities": [
-     {
-      "address": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9",
-      "scopes": [
-       "full"
-      ]
      }
-    ],
-    "compression": {
-     "eligible": false,
-     "compressed": false,
-     "data_hash": "",
-     "creator_hash": "",
-     "asset_hash": "",
-     "tree": "",
-     "seq": 0,
-     "leaf_id": 0
     },
-    "grouping": [],
-    "royalty": {
-     "royalty_model": "creators",
-     "target": null,
-     "percent": 0.0,
-     "basis_points": 0,
-     "primary_sale_happened": false,
-     "locked": false
-    },
-    "creators": [],
-    "ownership": {
-     "frozen": false,
-     "delegated": false,
-     "delegate": null,
-     "ownership_model": "token",
-     "owner": "2w4A1eGyjRutakyFdmVyBiLPf98qKxNTC2LpuwhaCruZ"
-    },
-    "supply": {
-     "print_max_supply": 0,
-     "print_current_supply": 0,
-     "edition_nonce": 252
-    },
-    "mutable": true,
-    "burnt": false,
     "token_info": {
      "supply": 8354963352570714,
-     "decimals": 6,
-     "token_program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-     "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
-     "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar"
+     "decimals": 6
     }
    }
   ],

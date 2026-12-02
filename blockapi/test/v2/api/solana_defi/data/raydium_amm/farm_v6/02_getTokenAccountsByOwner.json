@@ -17,48 +17,7 @@
     "slot": 476250800,
     "apiVersion": "4.3.0-beta.2"
    },
-   "value": [
-    {
-     "pubkey": "2VX8pxgn8Jv8Xe3xLQfJm4Tu72aUGidtViKjVGtN8XC4",
-     "account": {
-      "lamports": 2108880,
-      "data": {
-       "program": "spl-token-2022",
-       "parsed": {
-        "info": {
-         "extensions": [
-          {
-           "extension": "immutableOwner"
-          },
-          {
-           "extension": "transferHookAccount",
-           "state": {
-            "transferring": false
-           }
-          }
-         ],
-         "isNative": false,
-         "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
-         "owner": "7VemLH1t3AXxZQ7Wo9MgSs84kL1Bdd8zUBDF1jvHrDvr",
-         "state": "initialized",
-         "tokenAmount": {
-          "amount": "0",
-          "decimals": 6,
-          "uiAmount": 0.0,
-          "uiAmountString": "0"
-         }
-        },
-        "type": "account"
-       },
-       "space": 175
-      },
-      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
-      "executable": false,
-      "rentEpoch": 18446744073709551615,
-      "space": 175
-     }
-    }
-   ]
+   "value": []
   },
   "id": 2
  }
