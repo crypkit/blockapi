@@ -413,12 +413,13 @@ class BrokenReceiptDecoder(StubDecoder):
         raise ApiException('catalog read failed')
 
 
-def test_wallet_keeps_receipts_of_a_failing_claim(requests_mock):
-    """A receipt decoder's catalog read failing must not fail the wallet."""
+def test_failing_receipt_claim_fails_the_wallet_fetch(requests_mock):
+    """Keeping the receipts would double count them if the pools' own catalog
+    read then succeeds, so the caller gets the error and aborts the sync."""
     _wallet_rpc(requests_mock)
     api = SolanaApi(receipt_decoders=[BrokenReceiptDecoder('d'), ReceiptDecoder('e')])
-    fetched = api.fetch_balances(OWNER)
-    assert fetched.extra['receipt_mints'] == [RECEIPT_MINT]
+    with pytest.raises(ApiException, match='catalog read failed'):
+        api.fetch_balances(OWNER)
 
 
 def test_token_account_cache_expiry_keeps_wallets_apart(requests_mock, monkeypatch):

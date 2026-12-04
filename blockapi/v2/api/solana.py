@@ -338,20 +338,17 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         now = datetime.now(timezone.utc)
         infos = self._fetch_mints((m for _, m, _ in held), now, retry=retry)
         rpc = SolanaRpc(self)
-        claimed = set()
-        for d in self.receipt_decoders:
-            if not d.receipt_mints:
-                continue
-            try:  # its catalog read can fail; the wallet must still sync
-                claimed |= d.receipt_mints(rpc, infos)
-            except Exception as e:
-                # Its receipts stay in the wallet; its pools fail the same way.
-                logger.warning(
-                    'Solana receipt mints of %s failed: %s',
-                    d.protocol.protocol_id,
-                    e,
+        # A failing catalog read fails the wallet fetch: keeping the receipts
+        # would double count them if the pools' own read then succeeds.
+        return sorted(
+            set().union(
+                *(
+                    d.receipt_mints(rpc, infos)
+                    for d in self.receipt_decoders
+                    if d.receipt_mints
                 )
-        return sorted(claimed)
+            )
+        )
 
     @classmethod
     def fungible_tokens(
