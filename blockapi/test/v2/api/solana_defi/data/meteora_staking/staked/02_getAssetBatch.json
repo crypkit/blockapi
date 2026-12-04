@@ -1,0 +1,35 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Meteora",
+      "symbol": "MET"
+     },
+     "links": {
+      "image": "https://assets.meteora.ag/met-token.svg"
+     }
+    },
+    "token_info": {
+     "supply": 997722854582433,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 2
+ }
+}

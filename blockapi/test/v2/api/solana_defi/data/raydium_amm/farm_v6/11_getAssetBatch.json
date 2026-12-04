@@ -1,0 +1,53 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "j7DrJEeBXAwyFSwKKqKsUbeybRYcVrgwKzdBSiB6N4b",
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "j7DrJEeBXAwyFSwKKqKsUbeybRYcVrgwKzdBSiB6N4b",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "BarrelSwap",
+      "symbol": "BAR"
+     },
+     "links": {
+      "image": "https://arweave.net/QXLX9qgI1-qTSes9EXtrmVJ9CnmJPYgvEvCK5aCKKPo"
+     }
+    },
+    "token_info": {
+     "supply": 12995364936518236175,
+     "decimals": 5
+    }
+   },
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8354963352024119,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 11
+ }
+}

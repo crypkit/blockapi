@@ -1,0 +1,59 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+   "So11111111111111111111111111111111111111112",
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.4.2",
+    "slot": 476251977
+   },
+   "value": [
+    {
+     "data": [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJBU0t6FaAwAGAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARIAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPsX9jgSBGUujSARcnlK21SZYZTVlt/9rRI0aSLWBIj0AQBsAEAtXK96l8U0l2WOVhsmI9Djj1NA8git1QpO9FQLCssuQC1cr3qXxTSXZY5WGyYj0OOPU0DyCK3VCk70VAsKyy5CN/hBAAAAABAEAAAAAAAAAIDGpH6NAwAsARAEAAAAAAAAAIDGpH6NAwAsARMAoQAHg6gVJiEPlKDo6E0ghwA7OkJg0pznnaz+IaTqdx+mKPsX9jgSBGUujSARcnlK21SZYZTVlt/9rRI0aSLWBIj0CAAAAE51bGxtYXNrBAAAAE1BU0tFAAAAaHR0cHM6Ly9nYXRld2F5LmlyeXMueHl6LzRzZzdCcFphTURna3F5b3NiYXNIZTRaeHlFR2Z2NWlkWUxLeGJIQTZXSm1OAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 3246120,
+     "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "rentEpoch": 18446744073709551615,
+     "space": 511
+    },
+    {
+     "data": [
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 1934812244854,
+     "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "rentEpoch": 18446744073709551615,
+     "space": 82
+    },
+    {
+     "data": [
+      "AQAAAN22T4c56SXz3m1wLL1wawhxUxlvdxhZc9ZCpLvjIOG+W4/mWSYKAAAIAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 1477807386,
+     "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "rentEpoch": 18446744073709551615,
+     "space": 82
+    }
+   ]
+  },
+  "id": 7
+ }
+}

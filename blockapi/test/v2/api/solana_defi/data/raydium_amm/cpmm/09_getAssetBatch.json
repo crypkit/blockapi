@@ -1,0 +1,53 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "3ZLekZYq2qkZiSpnSvabjit34tUkjSwD1JFuW9as9wBG",
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "3ZLekZYq2qkZiSpnSvabjit34tUkjSwD1JFuW9as9wBG",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "NEAR",
+      "symbol": "NEAR"
+     },
+     "links": {
+      "image": "https://bafkreiekxdv4uxm7ctijvj7wql6bto3cokws6xvfdbg7ylrvt2vtimnqri.ipfs.w3s.link"
+     }
+    },
+    "token_info": {
+     "supply": 3031977219227596,
+     "decimals": 9
+    }
+   },
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8354963352570714,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 9
+ }
+}

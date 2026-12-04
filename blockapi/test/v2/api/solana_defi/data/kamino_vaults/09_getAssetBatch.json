@@ -1,0 +1,35 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "PayPal USD",
+      "symbol": "PYUSD"
+     },
+     "links": {
+      "image": "https://424565.fs1.hubspotusercontent-na1.net/hubfs/424565/PYUSDLOGO.png"
+     }
+    },
+    "token_info": {
+     "supply": 711186660754396,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 9
+ }
+}

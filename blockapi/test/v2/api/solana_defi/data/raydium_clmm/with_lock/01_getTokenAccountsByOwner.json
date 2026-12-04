@@ -1,0 +1,24 @@
+{
+ "method": "getTokenAccountsByOwner",
+ "params": [
+  "bosPviQb6jb96Rs7675DPfn5FJF4bqYo89ki1aGS9DE",
+  {
+   "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "encoding": "jsonParsed"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476241017,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": []
+  },
+  "id": 1
+ }
+}

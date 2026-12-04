@@ -1,0 +1,54 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "So11111111111111111111111111111111111111112",
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8516704762897782,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Coinbase Wrapped BTC",
+      "symbol": "cbBTC"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmZ7L8yd5j36oXXydUiYFiFsRHbi3EdgC4RuFwvM7dcqge"
+     }
+    },
+    "token_info": {
+     "supply": 310264066887,
+     "decimals": 8
+    }
+   }
+  ]
+ }
+}

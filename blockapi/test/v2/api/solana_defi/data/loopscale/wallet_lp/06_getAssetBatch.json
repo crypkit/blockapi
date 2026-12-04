@@ -1,0 +1,35 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "USD.infra",
+      "symbol": "USD.infra"
+     },
+     "links": {
+      "image": "https://green-obedient-albatross-155.mypinata.cloud/ipfs/bafkreib3lv7bgkcck36nuwuuy2j5s3yvrcpgrg6pqz5xuctiwt5nr2tfv4"
+     }
+    },
+    "token_info": {
+     "supply": 88262544105479,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 6
+ }
+}

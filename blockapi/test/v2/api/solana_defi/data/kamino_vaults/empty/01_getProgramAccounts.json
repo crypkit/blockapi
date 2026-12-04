@@ -1,0 +1,36 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "DADCsHyKsrD"
+     }
+    },
+    {
+     "memcmp": {
+      "offset": 48,
+      "bytes": "gCr8vd8Dtc2QsumFZf21EdeqA6zmKRSd994aSBE3nDF"
+     }
+    }
+   ],
+   "withContext": true
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476247646,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": []
+  },
+  "id": 1
+ }
+}

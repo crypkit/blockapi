@@ -1,0 +1,79 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "Kiq9UNENHR"
+     }
+    },
+    {
+     "memcmp": {
+      "offset": 40,
+      "bytes": "12xcLTmMoGChNgZF8DwABdEwqAffMrdTF11iLgvejBQd"
+     }
+    }
+   ],
+   "withContext": true
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476251973,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "3HKrnoSp16YPKXB5EPyXAE9oyXVfVdNrFcgieb4ZcT5s",
+     "account": {
+      "lamports": 1529080,
+      "data": [
+       "Ae4Fjs8+LOT4Oce+Aztx2cYahgrBOtcR7zhd1ek2zBG0JHioXr6QHwCAdVe5zxKrOrzvnG7k0Wo7DqhEEtaU8DFuV6PlRYUCHD4AAAEAAAAAAAAAAAC9UioCAAAAAAAAAAAAAAAAvVIqAgAAAAAAAAAAAAAANfrEagAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 173
+     }
+    },
+    {
+     "pubkey": "52Ad7J6xkrYtmEgffjq7rQhqPY2WSgGsLWJeMz3XdsSy",
+     "account": {
+      "lamports": 1529080,
+      "data": [
+       "Ae4Fjs8+LOTgdTY3Ue3BmEDuCSHGVZ/C/yRiWv/h0PfspM9Qzj4DvACAdVe5zxKrOrzvnG7k0Wo7DqhEEtaU8DFuV6PlRYUCXO4AAAEAAAAAAAAAAHoPyQAAAAAAAAAAAAAAAAB6D8kAAAAAAAAAAAAAAAAAGrvbagAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 173
+     }
+    },
+    {
+     "pubkey": "5peArkoKmfR6u8Fxc3GACUxtA4r62GY644G8WxZzH2Xy",
+     "account": {
+      "lamports": 1529080,
+      "data": [
+       "Ae4Fjs8+LOR1IHigJoRI41h4nKf5IdL5B0O2v4as45D7wi+1cOJ6EQCAdVe5zxKrOrzvnG7k0Wo7DqhEEtaU8DFuV6PlRYUC6AgAAAAAAAAAAAAAAOBIiB0EAAAAAAAAAAAAAADgSIgdBAAAAAAAAAAAAAAAvKvVagAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 173
+     }
+    }
+   ]
+  },
+  "id": 4
+ }
+}

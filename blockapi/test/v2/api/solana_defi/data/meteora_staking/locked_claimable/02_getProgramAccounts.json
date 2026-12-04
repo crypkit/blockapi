@@ -1,0 +1,65 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "Srd1dHeVxMY"
+     }
+    },
+    {
+     "memcmp": {
+      "offset": 40,
+      "bytes": "DGxy1KvndM8KkfiD79trE49qVx5KUWXuC6t6uzjcne9j"
+     }
+    }
+   ],
+   "withContext": true
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476209800,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "wxFecJwUBmfdQ19mX5p5nQ7UMVPTyedxTa4X5aHx3Ag",
+     "account": {
+      "lamports": 1747520,
+      "data": [
+       "mpSDQzT09BPLS6oBxUcbGaBVum4DWH9eiZpWjpN3tPq3wfDJ66wRmrZjPFuxdSpeMKdUmzCxfwe0ulhN6jiWimVRZMSTXJvmC3BkdqbGrPj5KIqgtHT/AXCZiqEQKJ0sR5wtnbPvb8UA8gUqAQAAALfYvGoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "base64"
+      ],
+      "owner": "refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 216
+     }
+    },
+    {
+     "pubkey": "41oqc7ZGDgC9vN5CQaEgahnHDkDnNkgrrprYb2kw5Ht1",
+     "account": {
+      "lamports": 1747520,
+      "data": [
+       "mpSDQzT09BPLS6oBxUcbGaBVum4DWH9eiZpWjpN3tPq3wfDJ66wRmrZjPFuxdSpeMKdUmzCxfwe0ulhN6jiWimVRZMSTXJvmC3BkdqbGrPj5KIqgtHT/AXCZiqEQKJ0sR5wtnbPvb8VKBS0qAQAAAJZqEmsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "base64"
+      ],
+      "owner": "refnrNncADccJPZEB5hHuiFVb3trY5LH39ykwMD59Ht",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 216
+     }
+    }
+   ]
+  },
+  "id": 2
+ }
+}

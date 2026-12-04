@@ -1,0 +1,17 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "So11111111111111111111111111111111111111112"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [],
+  "id": 7
+ }
+}

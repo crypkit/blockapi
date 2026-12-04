@@ -1,0 +1,54 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+   "So11111111111111111111111111111111111111112",
+   "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "HuAXPyDWDaMYFKuwQHpqL1oPnj93zdzWmtvFGzCeCUa7",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Nullmask",
+      "symbol": "MASK"
+     },
+     "links": {
+      "image": "https://gateway.irys.xyz/7Dbdj8EPHEmf3bmRGnZMdeYTbDcKy7qGwrpDuqVzeKii"
+     }
+    },
+    "token_info": {
+     "supply": 944075540010276,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Zcash",
+      "symbol": "ZEC"
+     },
+     "links": {
+      "image": "https://arweave.net/QSYqnmB7NYlB7n1R6rz935Y07dlRK0tIuKe2mof5Sho"
+     }
+    },
+    "token_info": {
+     "supply": 11159833317211,
+     "decimals": 8
+    }
+   }
+  ],
+  "id": 8
+ }
+}

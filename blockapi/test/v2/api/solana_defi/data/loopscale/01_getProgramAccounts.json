@@ -1,0 +1,79 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "ef6BKCu8NbC"
+     }
+    },
+    {
+     "memcmp": {
+      "offset": 73,
+      "bytes": "DwhCDzB8ZsSMYwHbfeWumbU5fBbYXWAAhKn2Qt7UfB43"
+     }
+    }
+   ],
+   "withContext": true
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476210262,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "3iaw6hDsaWsmA51QXa6sShyJaSzzCwzp6AXkgNeCfAWs",
+     "account": {
+      "lamports": 1990560,
+      "data": [
+       "4SKANafvtmuWhy2Q7/GLeM5H8n3ofPJiUtn8JptYfAhU2mJsXYWInbm8XeKL+ls1bus6+EonmbmDVEe3P3dHtJMqWlTM5c8C/sBPDcMmq6mxwD+/HVt6p3d1CjzNxGCnRiTnq1TbgWO4qaNLAgAAAAAAAAAAAGfR0mkAAAAAZ9HSaQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 158
+     }
+    },
+    {
+     "pubkey": "FJzG1Ez8gLaxgje2BBNTHyFFXw1T9ps2iJmRZCgsyTRR",
+     "account": {
+      "lamports": 1990560,
+      "data": [
+       "4SKANafvtmsG63bz1qg5Vki5nE6kUrsY7Y16rKvQWQutLTueGO+m+5E4cIhmyido8ptMQva49l9lmzorY4kj7B6xS5kURSxY/8BPDcMmq6mxwD+/HVt6p3d1CjzNxGCnRiTnq1TbgWO4Z5TTNwAAAAAAAAAAADImeWkAAAAAMiZ5aQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 158
+     }
+    },
+    {
+     "pubkey": "FeqCoKQYFvamuYfosQutYdqfJRkW2Fz3AbEwq4r83HK5",
+     "account": {
+      "lamports": 1990560,
+      "data": [
+       "4SKANafvtmte81vAuHHOxaK+Tw6DlGqyeNt7SZHxqG916AopwOCqR8ObXQn4W57nhTnbHdQMoIoMojiVx0QFDLiUpEak+x+w/8BPDcMmq6mxwD+/HVt6p3d1CjzNxGCnRiTnq1TbgWO41jtyLAAAAAAAAAAAACX102kAAAAAJfXTaQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 158
+     }
+    }
+   ]
+  },
+  "id": 1
+ }
+}

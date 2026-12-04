@@ -1,0 +1,54 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+   "So11111111111111111111111111111111111111112"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8516704762897782,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Hylo USD",
+      "symbol": "hyUSD"
+     },
+     "links": {
+      "image": "https://hylo-token-metadata.s3.us-east-2.amazonaws.com/hyUSD/icon.png"
+     }
+    },
+    "token_info": {
+     "supply": 18936309335241,
+     "decimals": 6
+    }
+   }
+  ]
+ }
+}

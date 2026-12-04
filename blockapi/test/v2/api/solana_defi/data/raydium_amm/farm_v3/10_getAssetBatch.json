@@ -1,0 +1,35 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "Raydium",
+      "symbol": "RAY"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 554997258481238,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 10
+ }
+}

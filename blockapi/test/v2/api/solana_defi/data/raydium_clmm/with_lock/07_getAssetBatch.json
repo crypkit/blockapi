@@ -1,0 +1,53 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "mtxfsPta4LyngrCaS6vBmp7jxPwBZCr6a2mrRVpU6cP",
+   "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "mtxfsPta4LyngrCaS6vBmp7jxPwBZCr6a2mrRVpU6cP",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Tether USDT",
+      "symbol": "USDT"
+     },
+     "links": {
+      "image": "https://gateway.irys.xyz/8M9aOoqHr-L8b0OYUw-HKVd6_RtOB0MDkb2ucmWRxek"
+     }
+    },
+    "token_info": {
+     "supply": 99999999694083034,
+     "decimals": 9
+    }
+   },
+   {
+    "id": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USDT",
+      "symbol": "USDT"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg"
+     }
+    },
+    "token_info": {
+     "supply": 3839902953232262,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 7
+ }
+}

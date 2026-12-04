@@ -1,0 +1,90 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "So11111111111111111111111111111111111111112",
+   "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+   "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+   "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USDT",
+      "symbol": "USDT"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB/logo.svg"
+     }
+    },
+    "token_info": {
+     "supply": 3839902953232262,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "Raydium",
+      "symbol": "RAY"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 554997258481238,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Jito Staked SOL",
+      "symbol": "JitoSOL"
+     },
+     "links": {
+      "image": "https://storage.googleapis.com/token-metadata/JitoSOL-256.png"
+     }
+    },
+    "token_info": {
+     "supply": 7684400639433517,
+     "decimals": 9
+    }
+   },
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8383503254576908,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 7
+ }
+}

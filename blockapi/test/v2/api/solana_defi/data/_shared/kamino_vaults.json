@@ -1,0 +1,49 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "fGKsWeCxBaF"
+     }
+    }
+   ],
+   "withContext": true,
+   "dataSlice": {
+    "offset": 184,
+    "length": 32
+   }
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476265757,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "A2wsxhA7pF4B2UKVfXocb6TAAP9ipfPJam6oMKgDE5BK",
+     "account": {
+      "lamports": 436252812,
+      "data": [
+       "AyBcuJE/QMIRmNO4lj8eIMgBxCqnfSpBWrcTdyNF5S8=",
+       "base64"
+      ],
+      "owner": "KvauGMspG5k6rtzrqqn7WNn3oZdyKqLKwK2XWQ8FLjd",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 62552
+     }
+    }
+   ]
+  },
+  "id": 2
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "method": "getTokenAccountsByOwner",
+ "params": [
+  "3WptyCyWoizMNVX1FQiP4AVSTofuchwNJfpeNz83Zvoy",
+  {
+   "programId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+  },
+  {
+   "encoding": "jsonParsed"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476247389,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "3BmJtWFFUuTuTHrn5CaWvXk71rFKDuAomMLCHbyoC4RP",
+     "account": {
+      "lamports": 1488440,
+      "data": {
+       "program": "spl-token",
+       "parsed": {
+        "info": {
+         "isNative": false,
+         "mint": "3YeoBZyGjKoxQViUzoCvpAfnRdb3ghg5Vn5xZdrsNitJ",
+         "owner": "3WptyCyWoizMNVX1FQiP4AVSTofuchwNJfpeNz83Zvoy",
+         "state": "initialized",
+         "tokenAmount": {
+          "amount": "9753150",
+          "decimals": 6,
+          "uiAmount": 9.75315,
+          "uiAmountString": "9.75315"
+         }
+        },
+        "type": "account"
+       },
+       "space": 165
+      },
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 165
+     }
+    }
+   ]
+  },
+  "id": 3
+ }
+}

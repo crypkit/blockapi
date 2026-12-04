@@ -1,10 +1,16 @@
+import base64
 import json
 import logging
+import struct
 import time
 from dataclasses import dataclass
-from typing import Optional, Union
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Iterable, Optional, Union
 from urllib.parse import urlparse
 
+import attr
+import base58
 from cytoolz import reduceby
 from requests import Response
 from requests.exceptions import RequestException
@@ -37,6 +43,60 @@ logger = logging.getLogger(__name__)
 @dataclass
 class _HeliusRetry:
     used: bool = False
+
+
+@attr.s(auto_attribs=True, frozen=True, slots=True)
+class MintInfo:
+    decimals: int
+    token_program: str
+    mint_authority: Optional[str]
+    # Token-2022 ScaledUiAmount multiplier in effect at read time; None = no extension.
+    scaled_ui_multiplier: Optional[Decimal] = None
+
+
+_MINT_SIZE = 82
+_ACCOUNT_TYPE_OFFSET = 165  # Token-2022 extensions follow the account type byte
+_ACCOUNT_TYPE_MINT = 1
+_EXT_SCALED_UI_AMOUNT = 25  # ExtensionType::ScaledUiAmount
+_SCALED_UI_AMOUNT_SIZE = 56  # authority, multiplier f64, effective ts i64, new f64
+
+
+def parse_mint(mint: str, value: Optional[dict], now: datetime) -> MintInfo:
+    """MintInfo from a base64 getAccountInfo/getMultipleAccounts value."""
+    if value is None:
+        raise ApiException(f'mint {mint} not found')
+    data = base64.b64decode(value['data'][0])
+    program = value['owner']
+    if program not in (SolanaApi.TOKEN_PROGRAM_ID, SolanaApi.TOKEN_2022_PROGRAM_ID):
+        raise ApiException(f'mint {mint} owned by {program}')
+    if len(data) < _MINT_SIZE:
+        raise ApiException(f'mint {mint}: data size {len(data)}')
+    has_authority = struct.unpack_from('<I', data)[0]
+    return MintInfo(
+        decimals=data[44],
+        token_program=program,
+        mint_authority=base58.b58encode(data[4:36]).decode() if has_authority else None,
+        scaled_ui_multiplier=_scaled_ui_multiplier(mint, data, now),
+    )
+
+
+def _scaled_ui_multiplier(mint: str, data: bytes, now: datetime) -> Optional[Decimal]:
+    if len(data) <= _ACCOUNT_TYPE_OFFSET:
+        return None
+    if data[_ACCOUNT_TYPE_OFFSET] != _ACCOUNT_TYPE_MINT:
+        raise ApiException(f'mint {mint}: account type {data[_ACCOUNT_TYPE_OFFSET]}')
+    offset = _ACCOUNT_TYPE_OFFSET + 1
+    while offset + 4 <= len(data):
+        ext, size = struct.unpack_from('<HH', data, offset)
+        offset += 4
+        if ext == _EXT_SCALED_UI_AMOUNT:
+            if size != _SCALED_UI_AMOUNT_SIZE:
+                raise ApiException(f'mint {mint}: ScaledUiAmount size {size}')
+            old, effective_at, new = struct.unpack_from('<dqd', data, offset + 32)
+            # str() keeps the shortest float repr, the value the RPC shows.
+            return Decimal(str(new if now.timestamp() >= effective_at else old))
+        offset += size
+    return None
 
 
 class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
@@ -93,8 +153,21 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     DAS_BATCH_SIZE = 1000
     _JSONRPC_INVALID_PARAMS = -32602
 
+    MULTIPLE_ACCOUNTS_BATCH_SIZE = 100
+    TOKEN_ACCOUNTS_TTL_SECONDS = 60
+
     # Class-level cache: shared across instances to avoid redundant DAS RPCs.
     _das_cache: dict[str, dict] = {}
+    # Mints without a ScaledUiAmount extension (its multiplier changes over time).
+    # The mint authority is cached too: stable for the program-owned receipt mints
+    # the DeFi decoders match on.
+    # shortcut: unbounded like _das_cache (spam mints accumulate per process);
+    # bound it if chaingate memory grows.
+    _mint_cache: dict[str, MintInfo] = {}
+    # (RPC url, address) -> (monotonic time, both getTokenAccountsByOwner
+    # responses), so SolanaDefiApi reuses the wallet read of the same sync: the
+    # chaingate pipelines call the two apis separately, with the address only.
+    _token_accounts_cache: dict[tuple[str, str], tuple[float, tuple[dict, dict]]] = {}
 
     # ── Initialization ─────────────────────────────────────────
 
@@ -103,10 +176,15 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         base_url: Optional[str] = None,
         include_nfts: bool = False,
         sleep_provider: ISleepProvider = None,
+        receipt_decoders: Optional[list] = None,
     ):
         super().__init__(base_url, sleep_provider=sleep_provider)
         self.include_nfts = include_nfts
         self._request_id = 0
+        # solana_defi decoders whose receipt tokens (LP, kTokens, vault shares)
+        # the wallet drops, as they report them as positions. Pass them only
+        # where their pools are fetched too; None keeps every token.
+        self.receipt_decoders = receipt_decoders or []
 
     # ── Balance API ────────────────────────────────────────────
 
@@ -115,29 +193,17 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         retry = _HeliusRetry()
         sol_response = self._request('getBalance', [address], retry=retry)
 
-        raw_token_balances = self._request(
-            'getTokenAccountsByOwner',
-            [
-                address,
-                {'programId': self.TOKEN_PROGRAM_ID},
-                {'encoding': 'jsonParsed'},
-            ],
-            retry=retry,
-        )
-        raw_token2022_balances = self._request(
-            'getTokenAccountsByOwner',
-            [
-                address,
-                {'programId': self.TOKEN_2022_PROGRAM_ID},
-                {'encoding': 'jsonParsed'},
-            ],
-            retry=retry,
+        raw_token_balances, raw_token2022_balances = self._get_token_accounts(
+            address, retry=retry, fresh=True
         )
 
         mint_addresses = self._collect_mint_addresses(
             raw_token_balances, raw_token2022_balances
         )
         self._fetch_das_assets(mint_addresses, retry=retry)
+        receipt_mints = self._receipt_mints(
+            raw_token_balances, raw_token2022_balances, retry=retry
+        )
 
         raw_staked_sol = self._fetch_staked_sol(address, retry=retry)
 
@@ -147,6 +213,7 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
                 raw_token_balances=raw_token_balances,
                 raw_token2022_balances=raw_token2022_balances,
                 raw_staked_sol=raw_staked_sol,
+                receipt_mints=receipt_mints,
             ),
         )
 
@@ -169,10 +236,12 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
             fetch_result.extra['raw_token_balances']['result']['value']
             + fetch_result.extra['raw_token2022_balances']['result']['value']
         )
+        receipt_mints = set(fetch_result.extra.get('receipt_mints') or ())
         token_balances = [
             b
             for raw in all_raw_tokens
-            if (b := self._parse_token_balance(raw)) is not None
+            if self._extract_token_info(raw).get('mint') not in receipt_mints
+            and (b := self._parse_token_balance(raw)) is not None
         ]
 
         if token_balances:
@@ -200,6 +269,106 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         )
 
     # ── Token processing ───────────────────────────────────────
+
+    def _get_token_accounts(
+        self, address: str, retry: Optional[_HeliusRetry] = None, fresh=False
+    ) -> tuple[dict, dict]:
+        """Both programs' jsonParsed token accounts, reused for up to 60 s."""
+        cache = SolanaApi._token_accounts_cache
+        now = time.monotonic()
+        key = (self.base_url, address)
+        cached = cache.get(key)
+        if not fresh and cached and now - cached[0] < self.TOKEN_ACCOUNTS_TTL_SECONDS:
+            return cached[1]
+
+        responses = tuple(
+            self._request(
+                'getTokenAccountsByOwner',
+                [address, {'programId': program}, {'encoding': 'jsonParsed'}],
+                retry=retry,
+            )
+            for program in (self.TOKEN_PROGRAM_ID, self.TOKEN_2022_PROGRAM_ID)
+        )
+        for old, (stored_at, _) in list(cache.items()):
+            if now - stored_at >= self.TOKEN_ACCOUNTS_TTL_SECONDS:
+                cache.pop(old, None)
+        cache[key] = (now, responses)
+        return responses
+
+    def _fetch_mints(
+        self,
+        mints: Iterable[str],
+        now: datetime,
+        retry: Optional[_HeliusRetry] = None,
+    ) -> dict[str, MintInfo]:
+        """MintInfo per mint: one getMultipleAccounts per 100 mints not cached.
+        Mints that cannot be parsed are logged and left out."""
+        mints = list(dict.fromkeys(mints))
+        out = {m: self._mint_cache[m] for m in mints if m in self._mint_cache}
+        missing = [m for m in mints if m not in out]
+        for i in range(0, len(missing), self.MULTIPLE_ACCOUNTS_BATCH_SIZE):
+            chunk = missing[i : i + self.MULTIPLE_ACCOUNTS_BATCH_SIZE]
+            response = self._request(
+                'getMultipleAccounts', [chunk, {'encoding': 'base64'}], retry=retry
+            )
+            for mint, value in zip(chunk, response['result']['value']):
+                try:
+                    out[mint] = info = parse_mint(mint, value, now)
+                except ApiException as e:
+                    logger.warning('Solana mint %s not readable: %s', mint, e)
+                    continue
+                if info.scaled_ui_multiplier is None:
+                    self._mint_cache[mint] = info
+        return out
+
+    def _receipt_mints(
+        self, *token_responses: dict, retry: Optional[_HeliusRetry] = None
+    ) -> list[str]:
+        """Wallet mints a `receipt_decoders` decoder converts into positions."""
+        if not self.receipt_decoders:
+            return []
+        held = self.fungible_tokens(
+            a for r in token_responses for a in r.get('result', {}).get('value', [])
+        )
+        if not held:
+            return []
+        # solana_defi imports this module, so its rpc wrapper is imported here.
+        from blockapi.v2.api.solana_defi.rpc import SolanaRpc
+
+        now = datetime.now(timezone.utc)
+        infos = self._fetch_mints((m for _, m, _ in held), now, retry=retry)
+        rpc = SolanaRpc(self)
+        # A failing catalog read fails the wallet fetch: keeping the receipts
+        # would double count them if the pools' own read then succeeds.
+        return sorted(
+            set().union(
+                *(
+                    d.receipt_mints(rpc, infos)
+                    for d in self.receipt_decoders
+                    if d.receipt_mints
+                )
+            )
+        )
+
+    @classmethod
+    def fungible_tokens(
+        cls, token_accounts: Iterable[dict]
+    ) -> list[tuple[str, str, int]]:
+        """(token account, mint, raw amount) of the non-zero tokens with decimals >
+        0: the only ones a DeFi decoder may claim as receipts."""
+        # shortcut: receipt tokens are fungible, so NFTs (decimals 0) are not read;
+        # revisit if a protocol issues 0-decimal receipts.
+        held = []
+        for account in token_accounts:
+            info = cls._extract_token_info(account)
+            amount = info.get('tokenAmount', {})
+            if (
+                info.get('mint')
+                and int(amount.get('amount', 0)) > 0
+                and int(amount.get('decimals', 0)) > 0
+            ):
+                held.append((account['pubkey'], info['mint'], int(amount['amount'])))
+        return held
 
     def _collect_mint_addresses(self, *token_responses: dict) -> list[str]:
         """Collect mint addresses from token account responses."""
@@ -236,6 +405,11 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
 
         mint = info.get('mint')
         decimals = int(token_amount.get('decimals', 0))
+        # The RPC applies Token-2022 ScaledUiAmount (xStocks) and InterestBearing
+        # multipliers in uiAmountString; the raw amount does not.
+        if ui_amount := token_amount.get('uiAmountString'):
+            if (scaled := Decimal(ui_amount).scaleb(decimals)) != balance_raw:
+                balance_raw = scaled
         coin = self._resolve_coin(mint, decimals)
 
         if coin.is_nft and not self.include_nfts:

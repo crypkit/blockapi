@@ -1,0 +1,33 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "So11111111111111111111111111111111111111112",
+   "CQp7ESyrqP6AGCtMk4aNRNVJokDL9gbPBovnBafRLnze"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "CQp7ESyrqP6AGCtMk4aNRNVJokDL9gbPBovnBafRLnze",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "SOL6900",
+      "symbol": "SOL6900"
+     }
+    },
+    "token_info": {
+     "supply": 999931000000000000,
+     "decimals": 9
+    }
+   }
+  ],
+  "id": 7
+ }
+}

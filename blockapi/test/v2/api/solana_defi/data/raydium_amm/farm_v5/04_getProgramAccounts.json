@@ -1,0 +1,51 @@
+{
+ "method": "getProgramAccounts",
+ "params": [
+  "9KEPoZmtHUrBbhWN1v1KWLMkkvwY6WLtAVUCPRtRjP4z",
+  {
+   "encoding": "base64",
+   "filters": [
+    {
+     "memcmp": {
+      "offset": 0,
+      "bytes": "Ahg1opVcGX"
+     }
+    },
+    {
+     "memcmp": {
+      "offset": 40,
+      "bytes": "ASHLXTP7eL1REunSm1iuvog7ZhrXBHdWorywmNkcuJtN"
+     }
+    }
+   ],
+   "withContext": true
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 476250763,
+    "apiVersion": "4.3.0-beta.2"
+   },
+   "value": [
+    {
+     "pubkey": "4J1G72uLkXBiera2vXJEJVsRreXLqyFv3s1ga3t2Rzzj",
+     "account": {
+      "lamports": 2616960,
+      "data": [
+       "AQAAAAAAAACTrVJsG4gFtVITJI1zsp8zpAWeiLEJhLs1j9RiiNOxH4wzLKl7JaI9jFcwbxeNL0NAwkefP1kvGjQ+/teHiGF3u8KCAgAAAAAAAAAAAAAAAAAAAAAAAAAAmN0PAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+       "base64"
+      ],
+      "owner": "9KEPoZmtHUrBbhWN1v1KWLMkkvwY6WLtAVUCPRtRjP4z",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 248
+     }
+    }
+   ]
+  },
+  "id": 4
+ }
+}

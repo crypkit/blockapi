@@ -1,0 +1,35 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Jupiter",
+      "symbol": "JUP"
+     },
+     "links": {
+      "image": "https://static.jup.ag/jup/icon.png"
+     }
+    },
+    "token_info": {
+     "supply": 6861485401430192,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 2
+ }
+}

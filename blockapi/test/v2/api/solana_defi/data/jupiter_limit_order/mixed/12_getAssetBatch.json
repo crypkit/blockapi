@@ -1,0 +1,125 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "AsjDpEEmQgGboRLzq3iJ4ZSKHQuM8E138WVkXm1d3hat",
+   "2jJZL8gTqZh1f6Kycbz4tFf4kJUYGP1tsJfVeS4apump",
+   "5dSqxyEpAYwp7rAS6ocwmgyZqYKdeyNjWchwr91fpump",
+   "7anJ6gY9H5K5XTnBPiZPrCxjeKNnP5SBxZW8FFxzpump",
+   "2pb1ny5NA51GbBFNGfo1XYyUpsAacuSdmFRByx6upump",
+   "GXyag6Way7vNsNvkYQwAnrRpmN4sApUwcfcuNiPgQBux"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+   {
+    "id": "AsjDpEEmQgGboRLzq3iJ4ZSKHQuM8E138WVkXm1d3hat",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Alita",
+      "symbol": "Alita"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmW9aJJR8CZfAECw9Y8N27SCth3SYb5fwZGEvgyu2hyxYi"
+     }
+    },
+    "token_info": {
+     "supply": 998156973127766,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "2jJZL8gTqZh1f6Kycbz4tFf4kJUYGP1tsJfVeS4apump",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "MAX CHILL",
+      "symbol": "MAXCHILL"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmWhTMwV6JVz1yLFGpKAoYnBFL2nWgzWzYtdyNPz4auGGu"
+     }
+    },
+    "token_info": {
+     "supply": 994232399818363,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "5dSqxyEpAYwp7rAS6ocwmgyZqYKdeyNjWchwr91fpump",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Consent to view this coin",
+      "symbol": "CONSENT"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmPBsRrUnaYXzJEvG7KcLjFCSo1ChT26HeNsrUkSk8fjJZ"
+     }
+    },
+    "token_info": {
+     "supply": 998214273237994,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "7anJ6gY9H5K5XTnBPiZPrCxjeKNnP5SBxZW8FFxzpump",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "GAAAYY",
+      "symbol": "GAAAYY"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmaUCT2yJ5A8v5Dxd55hS7kV9LhQKTUPKRTNrvTBBwMHKB"
+     }
+    },
+    "token_info": {
+     "supply": 998220350923763,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "2pb1ny5NA51GbBFNGfo1XYyUpsAacuSdmFRByx6upump",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "chillcapy",
+      "symbol": "chillcapy"
+     },
+     "links": {
+      "image": "https://ipfs.io/ipfs/QmQf21HRk8TKETcqW8sGYujtMNHD7cRF4ZBLvKh3kDkFAJ"
+     }
+    },
+    "token_info": {
+     "supply": 906436798473057,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "GXyag6Way7vNsNvkYQwAnrRpmN4sApUwcfcuNiPgQBux",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "EARFQUAKE",
+      "symbol": "EARF"
+     },
+     "links": {
+      "image": "https://cf-ipfs.com/ipfs/Qma26PGvzy1UJGZ4sECgoHWoX1CjhvK56Ro1aQdAgyFhqu"
+     }
+    },
+    "token_info": {
+     "supply": 992840807099256,
+     "decimals": 6
+    }
+   }
+  ]
+ }
+}

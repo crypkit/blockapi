@@ -1,0 +1,72 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+   "So11111111111111111111111111111111111111112",
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": [
+   {
+    "id": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Jito Staked SOL",
+      "symbol": "JitoSOL"
+     },
+     "links": {
+      "image": "https://storage.googleapis.com/token-metadata/JitoSOL-256.png"
+     }
+    },
+    "token_info": {
+     "supply": 7687935454396984,
+     "decimals": 9
+    }
+   },
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8511588796109841,
+     "decimals": 6
+    }
+   },
+   {
+    "id": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "Marinade staked SOL (mSOL)",
+      "symbol": "mSOL"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 1558382538715245,
+     "decimals": 9
+    }
+   }
+  ]
+ }
+}
