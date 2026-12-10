@@ -48,6 +48,25 @@ def test_parse_nfts(requests_mock, api, nfts_response):
     assert data.amount == 1
 
 
+def test_fetch_nfts_skips_duplicate_mints(requests_mock, api):
+    def item(mint):
+        return {'mintAddress': mint, 'collection': 'c', 'supply': '1'}
+
+    first_page = [item(f'mint{i}') for i in range(500)]
+    second_page = [item('mint497'), item('mint500'), item('mint499')]
+    requests_mock.get(
+        f'https://api-mainnet.magiceden.dev/v2/wallets/{nfts_test_address}/tokens',
+        [{'json': first_page}, {'json': second_page}],
+    )
+
+    parsed = api.parse_nfts(api.fetch_nfts(nfts_test_address))
+
+    idents = [nft.ident for nft in parsed.data]
+    assert len(idents) == 501
+    assert len(set(idents)) == 501
+    assert idents[-1] == 'mint500'
+
+
 def test_parse_collection(requests_mock, api, collection_response):
     requests_mock.get(
         f'https://api-mainnet.magiceden.dev/v2/collections/magicticket/stats',

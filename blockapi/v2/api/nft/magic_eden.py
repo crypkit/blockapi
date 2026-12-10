@@ -72,6 +72,7 @@ class MagicEdenApi(BlockchainApi, INftProvider, INftParser):
         offset = 0
         limit = 500
         items = []
+        mints = set()
 
         while True:
             self.sleep_provider.sleep(self.base_url, self.api_options.rate_limit)
@@ -86,7 +87,14 @@ class MagicEdenApi(BlockchainApi, INftProvider, INftParser):
                 continue
 
             if data.data:
-                items.extend(data.data)
+                # Magic Eden can return the same mint twice in one wallet listing
+                for item in data.data:
+                    mint = item.get('mintAddress')
+                    if mint in mints:
+                        logger.warning(f'Skipping duplicate NFT mint {mint}')
+                        continue
+                    mints.add(mint)
+                    items.append(item)
                 offset += limit
 
             if data.errors or not data.data or len(data.data) < limit or offset > 15000:
