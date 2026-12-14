@@ -14,47 +14,43 @@ interactions:
       - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML,
         like Gecko) Chrome/50.0.2661.102 Safari/537.36
     method: GET
-    uri: https://osmosis-mainnet-api.itrocket.net/cosmos/bank/v1beta1/balances/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj
+    uri: https://osmosis-rest.publicnode.com/cosmos/bank/v1beta1/balances/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj
   response:
     body:
       string: '{"balances":[{"denom":"ibc/52B1AA623B34EB78FD767CEA69E8D7FA6C9CFE1FBF49C5406268FD325E2CC2AC","amount":"1000000"},{"denom":"ibc/9BCB27203424535B6230D594553F1659C77EC173E36D9CF4759E7186EE747E84","amount":"1000000"},{"denom":"ibc/C360EF34A86D334F625E4CBB7DA3223AEA97174B61F35BB3758081A8160F7D9B","amount":"3000000"},{"denom":"uosmo","amount":"2094200"}],"pagination":{"next_key":null,"total":"4"}}'
     headers:
       CF-RAY:
-      - a2745a5c28ff6e75-PRG
+      - a69e7133fc33f9a0-PRG
       Connection:
       - keep-alive
       Content-Type:
       - application/json
       Date:
-      - Fri, 07 Aug 2026 06:51:28 GMT
-      Nel:
-      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=xFxrZdTiWJGSJt5ROPRgTzjAlyu41EWjmyJcu9dDP2nvybMXY6azgbKRGea2YJFlu8MNW8vgS%2Bex0ZqirYMcOy2%2FU6LtD9W7IK1WhTgcYJw%2BPrNN11edoO1QxxaGU0moAe0mvm183%2FXlHhUUYsGBYwx3"}]}'
+      - Mon, 14 Dec 2026 16:04:03 GMT
       Server:
       - cloudflare
       Transfer-Encoding:
       - chunked
-      access-control-allow-credentials:
-      - 'true'
-      access-control-allow-headers:
-      - '*'
-      access-control-allow-methods:
-      - '*'
-      access-control-allow-origin:
-      - '*'
+      X-Content-Type-Options:
+      - nosniff
+      access-control-max-age:
+      - '1728000'
+      alt-svc:
+      - h3=":443"; ma=86400
       cf-cache-status:
       - DYNAMIC
       content-length:
       - '394'
-      grpc-metadata-content-type:
-      - application/grpc+cosmos-sdk-grpc-codec
       grpc-metadata-x-cosmos-block-height:
-      - '68000431'
-      via:
-      - 1.1 Caddy
-      x-server-time:
-      - '1786085488'
+      - '77975739'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin, accept-encoding
+      x-envoy-upstream-service-time:
+      - '6'
+      x-pn-authorization:
+      - none
     status:
       code: 200
       message: OK
@@ -1693,47 +1689,45 @@ interactions:
       - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML,
         like Gecko) Chrome/50.0.2661.102 Safari/537.36
     method: GET
-    uri: https://osmosis-mainnet-api.itrocket.net/cosmos/staking/v1beta1/delegations/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj?pagination.limit=1000
+    uri: https://osmosis-rest.publicnode.com/cosmos/staking/v1beta1/delegations/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj?pagination.limit=1000
   response:
     body:
       string: '{"delegation_responses":[],"pagination":{"next_key":null,"total":"0"}}'
     headers:
       CF-RAY:
-      - a2745a5fafdaf97e-PRG
+      - a69e713b5d6cf9a0-PRG
       Connection:
       - keep-alive
       Content-Type:
       - application/json
       Date:
-      - Fri, 07 Aug 2026 06:51:28 GMT
-      Nel:
-      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=AeAK5EiS1drMiKWqdhJx28%2FAX6y%2FguPuSbyI8it2LQtzUR7NXI0wh2TgRhnwG7VaOH2biprUw%2FgXTy5FGG6x210LA69XXWa59vavT7ijJ8TwK90s7IGXp8ZuKzFA8rMQw0bQS6PAkxHMVZjFfmXqyv6e"}]}'
+      - Mon, 14 Dec 2026 16:04:05 GMT
       Server:
       - cloudflare
       Transfer-Encoding:
       - chunked
-      access-control-allow-credentials:
-      - 'true'
-      access-control-allow-headers:
-      - '*'
-      access-control-allow-methods:
-      - '*'
-      access-control-allow-origin:
-      - '*'
+      X-Content-Type-Options:
+      - nosniff
+      access-control-max-age:
+      - '1728000'
+      alt-svc:
+      - h3=":443"; ma=86400
       cf-cache-status:
       - DYNAMIC
       content-length:
       - '70'
-      grpc-metadata-content-type:
-      - application/grpc+cosmos-sdk-grpc-codec
       grpc-metadata-x-cosmos-block-height:
-      - '68000432'
-      via:
-      - 1.1 Caddy
+      - '77975741'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin, accept-encoding
+      x-envoy-upstream-service-time:
+      - '4'
+      x-pn-authorization:
+      - none
       x-server-time:
-      - '1786085488'
+      - 2026-12-14 16:04:05.031531041 +0000 UTC
     status:
       code: 200
       message: OK
@@ -1752,47 +1746,43 @@ interactions:
       - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML,
         like Gecko) Chrome/50.0.2661.102 Safari/537.36
     method: GET
-    uri: https://osmosis-mainnet-api.itrocket.net/cosmos/staking/v1beta1/delegators/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj/unbonding_delegations
+    uri: https://osmosis-rest.publicnode.com/cosmos/staking/v1beta1/delegators/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj/unbonding_delegations
   response:
     body:
       string: '{"unbonding_responses":[],"pagination":{"next_key":null,"total":"0"}}'
     headers:
       CF-RAY:
-      - a2745a604861f99a-PRG
+      - a69e713b9d97f9a0-PRG
       Connection:
       - keep-alive
       Content-Type:
       - application/json
       Date:
-      - Fri, 07 Aug 2026 06:51:28 GMT
-      Nel:
-      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=swXhMzTDE9IfKkJ6%2BgDDqkQVJMNzm5m3JoYnmEnZTGKxfWrjY7NH3Ut59LnA5oxB887EfnxaDMRQdLEFLkzGneDQKGvAnFhKIOXL%2BJjE17tEh%2BHkkZnGR4np7518elBEniZYuziGkBhYM4FaOO4eQ4Ay"}]}'
+      - Mon, 14 Dec 2026 16:04:05 GMT
       Server:
       - cloudflare
       Transfer-Encoding:
       - chunked
-      access-control-allow-credentials:
-      - 'true'
-      access-control-allow-headers:
-      - '*'
-      access-control-allow-methods:
-      - '*'
-      access-control-allow-origin:
-      - '*'
+      X-Content-Type-Options:
+      - nosniff
+      access-control-max-age:
+      - '1728000'
+      alt-svc:
+      - h3=":443"; ma=86400
       cf-cache-status:
       - DYNAMIC
       content-length:
       - '69'
-      grpc-metadata-content-type:
-      - application/grpc+cosmos-sdk-grpc-codec
       grpc-metadata-x-cosmos-block-height:
-      - '68000432'
-      via:
-      - 1.1 Caddy
-      x-server-time:
-      - '1786085488'
+      - '77975741'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin, accept-encoding
+      x-envoy-upstream-service-time:
+      - '3'
+      x-pn-authorization:
+      - none
     status:
       code: 200
       message: OK
@@ -1811,13 +1801,13 @@ interactions:
       - Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML,
         like Gecko) Chrome/50.0.2661.102 Safari/537.36
     method: GET
-    uri: https://osmosis-mainnet-api.itrocket.net/cosmos/distribution/v1beta1/delegators/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj/rewards
+    uri: https://osmosis-rest.publicnode.com/cosmos/distribution/v1beta1/delegators/osmo1aff76avnwpnk02wxkc6n5xnwasjkgekazvl8xj/rewards
   response:
     body:
       string: '{"rewards":[],"total":[]}'
     headers:
       CF-RAY:
-      - a2745a60fb5fa282-PRG
+      - a69e713bdde1f9a0-PRG
       Connection:
       - keep-alive
       Content-Length:
@@ -1825,31 +1815,27 @@ interactions:
       Content-Type:
       - application/json
       Date:
-      - Fri, 07 Aug 2026 06:51:28 GMT
-      Nel:
-      - '{"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}'
-      Report-To:
-      - '{"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=evwIvNyVyEIpvEuq3lSZjKYCSiUx0Pc21XK1mrWOBWlBAul%2BbrmF%2BjjB9WYVRRUUXyG60dNE5NUuA8rbLIXtubg80T2%2Fpvk%2FJxLuttBduP%2BE%2B2Xx7PAi5RODwpx5wbCn3KnV7ZqM%2FZ3uq5Eg1PpkBy4R"}]}'
+      - Mon, 14 Dec 2026 16:04:05 GMT
       Server:
       - cloudflare
-      access-control-allow-credentials:
-      - 'true'
-      access-control-allow-headers:
-      - '*'
-      access-control-allow-methods:
-      - '*'
-      access-control-allow-origin:
-      - '*'
+      X-Content-Type-Options:
+      - nosniff
+      access-control-max-age:
+      - '1728000'
+      alt-svc:
+      - h3=":443"; ma=86400
       cf-cache-status:
       - DYNAMIC
-      grpc-metadata-content-type:
-      - application/grpc+cosmos-sdk-grpc-codec
       grpc-metadata-x-cosmos-block-height:
-      - '68000432'
-      via:
-      - 1.1 Caddy
-      x-server-time:
-      - '1786085488'
+      - '77975741'
+      strict-transport-security:
+      - max-age=31536000; includeSubDomains; preload
+      vary:
+      - Origin, accept-encoding
+      x-envoy-upstream-service-time:
+      - '5'
+      x-pn-authorization:
+      - none
     status:
       code: 200
       message: OK
