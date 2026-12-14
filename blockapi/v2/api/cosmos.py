@@ -252,7 +252,7 @@ class CosmosOsmosisApi(CosmosApiBase):
     TOKENS_MAP_BLOCKCHAIN_KEY = "osmosis"
     api_options = ApiOptions(
         blockchain=Blockchain.OSMOSIS,
-        base_url='https://osmosis-mainnet-api.itrocket.net/',
+        base_url='https://osmosis-rest.publicnode.com/',
         rate_limit=CosmosApiBase.API_BASE_RATE_LIMIT,
     )
 
