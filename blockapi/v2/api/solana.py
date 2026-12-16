@@ -24,6 +24,7 @@ from blockapi.v2.base import (
     CustomizableBlockchainApi,
     InvalidAddressException,
     ISleepProvider,
+    redact_url_secrets,
 )
 from blockapi.v2.coins import COIN_SOL
 from blockapi.v2.models import (
@@ -149,6 +150,8 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     STAKE_AUTHORITY_OFFSET = 44
     HELIUS_RPC_DOMAIN = 'helius-rpc.com'
     HELIUS_RETRY_DELAY = 1.1
+    # Helius allows 10 requests/s; every call keeps at most half of that.
+    HELIUS_MIN_INTERVAL = 0.2
     HELIUS_PROGRAM_ACCOUNTS_PAGE_SIZE = 5000
     DAS_BATCH_SIZE = 1000
     _JSONRPC_INVALID_PARAMS = -32602
@@ -626,7 +629,7 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         if not self._is_helius_rpc():
             return self.post(body=body, headers=headers)
 
-        response = self._session.post(self.base_url, data=body, headers=headers)
+        response = self._helius_post(body, headers)
         if (
             response.status_code == 429
             and retry is not None
@@ -639,8 +642,22 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
                 f'Helius {method} rate limited; retrying in {self.HELIUS_RETRY_DELAY}s'
             )
             time.sleep(self.HELIUS_RETRY_DELAY)
-            response = self._session.post(self.base_url, data=body, headers=headers)
+            response = self._helius_post(body, headers)
         return self._check_and_get_from_response(response)
+
+    def _helius_post(self, body: str, headers: dict) -> Response:
+        # One fetch makes many RPC calls, so the caller's per-fetch pacing is not
+        # enough. The sleep provider shares the URL's slot with that pacing, so
+        # chaingate replicas stay under the limit together.
+        # shortcut: without a sleep provider calls are not paced; add a local
+        # limiter if another caller hits 429s.
+        if self.sleep_provider:
+            self.sleep_provider.sleep(self.base_url, self.HELIUS_MIN_INTERVAL)
+        try:
+            return self._session.post(self.base_url, data=body, headers=headers)
+        except RequestException as e:
+            # Its message and chained errors carry the URL with the api-key.
+            raise type(e)(redact_url_secrets(str(e))) from None
 
     def _is_helius_rpc(self) -> bool:
         hostname = urlparse(self.base_url).hostname or ''
