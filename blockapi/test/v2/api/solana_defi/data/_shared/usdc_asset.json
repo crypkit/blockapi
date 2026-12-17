@@ -1,0 +1,35 @@
+{
+ "method": "getAssetBatch",
+ "status": 200,
+ "params": {
+  "ids": [
+   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "interface": "Custom",
+    "content": {
+     "metadata": {
+      "name": "USD Coin",
+      "symbol": "USDC"
+     },
+     "links": {
+      "image": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v/logo.png"
+     }
+    },
+    "token_info": {
+     "supply": 8383499832715362,
+     "decimals": 6
+    }
+   }
+  ],
+  "id": 7
+ }
+}
