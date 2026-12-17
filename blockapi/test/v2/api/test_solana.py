@@ -1,6 +1,6 @@
 import json
 from decimal import Decimal
-from unittest.mock import call, patch
+from unittest.mock import Mock, call, patch
 
 import pytest
 from requests_mock import Mocker
@@ -217,6 +217,39 @@ def test_get_coin_retries_helius_metadata_once():
     assert coin.address == 'mint'
     assert len(m.request_history) == 2
     sleep.assert_called_once_with(1.1)
+
+
+def test_every_rpc_call_is_paced_by_the_sleep_provider():
+    rpc_url = 'https://proxy/solana/'
+    sleep_provider = Mock()
+    api = SolanaApi(base_url=rpc_url, sleep_provider=sleep_provider)
+    with Mocker() as m:
+        m.post(rpc_url, json={'result': 'ok'})
+        api._request('getHealth', [])
+        api._request('getAssetBatch', {'ids': []})
+
+    # DAS calls have their own, lower limit, so they wait on their own slot.
+    assert sleep_provider.sleep.call_args_list == [
+        call(rpc_url, 0.2),
+        call(f'{rpc_url}#das', 1.0),
+    ]
+
+
+def test_helius_api_key_goes_in_a_header_not_the_url():
+    sleep_provider = Mock()
+    api = SolanaApi(
+        base_url='https://mainnet.helius-rpc.com/?api-key=secret-key&a=1',
+        sleep_provider=sleep_provider,
+    )
+    with Mocker() as m:
+        m.post('https://mainnet.helius-rpc.com/', status_code=403)
+        with pytest.raises(ApiException) as error:
+            api._request('getHealth', [])
+
+    assert api.base_url == 'https://mainnet.helius-rpc.com/?a=1'
+    assert m.last_request.headers['X-Api-Key'] == 'secret-key'
+    assert 'secret-key' not in m.last_request.url + str(error.value)
+    sleep_provider.sleep.assert_called_once_with(api.base_url, 0.2)
 
 
 def test_build_coin_from_das_asset():

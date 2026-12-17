@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 from abc import ABC
 from datetime import datetime, timedelta, timezone
@@ -21,6 +22,15 @@ from blockapi.v2.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+_URL_SECRET = re.compile(
+    r'([?&](?:api[-_]?key|apikey|key|token|access_token)=)[^&\s\'"]+', re.I
+)
+
+
+def redact_url_secrets(text: str) -> str:
+    """Mask credentials passed as URL query params, e.g. Helius `api-key`."""
+    return _URL_SECRET.sub(r'\1***', text)
 
 
 class ISleepProvider(ABC):
@@ -97,8 +107,10 @@ class CustomizableBlockchainApi(ABC):
                 response.raise_for_status()
             except RequestsConnectionError as connection_error:
                 sleep_seconds = 10
+                # Its message has the URL, query credentials included.
+                error = redact_url_secrets(str(connection_error))
                 logger.error(
-                    f'Exception {connection_error} occurred, will try again in {sleep_seconds}'
+                    f'Exception {error} occurred, will try again in {sleep_seconds}'
                 )
 
                 retries -= 1
@@ -106,7 +118,7 @@ class CustomizableBlockchainApi(ABC):
                 if retries <= 0 or not self.sleep_provider:
                     return FetchResult(
                         status_code=1,
-                        errors=[str(connection_error)],
+                        errors=[error],
                         time=datetime.now(timezone.utc),
                     )
 
@@ -218,6 +230,8 @@ class CustomizableBlockchainApi(ABC):
             response.raise_for_status()
         except HTTPError as e:
             logger.error(response.text)
+            # requests puts the full URL, query credentials included, in the message.
+            e.args = (redact_url_secrets(str(e)),)
             raise ApiException(e)
 
     def _opt_raise_on_other_error(self, response: Response) -> None:

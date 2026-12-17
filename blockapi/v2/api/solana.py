@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Iterable, Optional, Union
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlencode, urlparse
 
 import attr
 import base58
@@ -134,7 +134,8 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     api_options = ApiOptions(
         blockchain=Blockchain.SOLANA,
         base_url='https://api.mainnet-beta.solana.com/',
-        rate_limit=2,
+        # Seconds between standard RPC calls: half of the Helius plan's 10/s.
+        rate_limit=0.2,
         start_offset=0,
         max_items_per_page=1000,
         page_offset_step=1,
@@ -149,6 +150,9 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     STAKE_AUTHORITY_OFFSET = 44
     HELIUS_RPC_DOMAIN = 'helius-rpc.com'
     HELIUS_RETRY_DELAY = 1.1
+    # Seconds between DAS calls (getAsset*), which Helius limits separately
+    # and lower: 2/s on the free plan, 10/s on Developer.
+    DAS_RATE_LIMIT = 1.0
     HELIUS_PROGRAM_ACCOUNTS_PAGE_SIZE = 5000
     DAS_BATCH_SIZE = 1000
     _JSONRPC_INVALID_PARAMS = -32602
@@ -179,6 +183,7 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         receipt_decoders: Optional[list] = None,
     ):
         super().__init__(base_url, sleep_provider=sleep_provider)
+        self._auth_headers = self._move_helius_key_to_header()
         self.include_nfts = include_nfts
         self._request_id = 0
         # solana_defi decoders whose receipt tokens (LP, kTokens, vault shares)
@@ -622,7 +627,17 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
                 'params': params,
             }
         )
-        headers = {'Content-Type': 'application/json'}
+        headers = {'Content-Type': 'application/json', **self._auth_headers}
+        # One fetch makes many RPC calls, so the caller's per-fetch pacing is not
+        # enough. The sleep provider shares the URL's slot with that pacing, so
+        # chaingate replicas stay under the limit together.
+        # shortcut: without a sleep provider calls are not paced; add a local
+        # limiter if another caller hits 429s.
+        if self.sleep_provider:
+            if method.startswith('getAsset'):
+                self.sleep_provider.sleep(f'{self.base_url}#das', self.DAS_RATE_LIMIT)
+            else:
+                self.sleep_provider.sleep(self.base_url, self.api_options.rate_limit)
         if not self._is_helius_rpc():
             return self.post(body=body, headers=headers)
 
@@ -641,6 +656,20 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
             time.sleep(self.HELIUS_RETRY_DELAY)
             response = self._session.post(self.base_url, data=body, headers=headers)
         return self._check_and_get_from_response(response)
+
+    def _move_helius_key_to_header(self) -> dict:
+        # Helius takes the key in a header too, so the URL in errors, logs and
+        # sleep-provider keys carries no secret.
+        if not self._is_helius_rpc():
+            return {}
+        url = urlparse(self.base_url)
+        params = parse_qsl(url.query)
+        keys = [v for k, v in params if k == 'api-key']
+        if not keys:
+            return {}
+        query = urlencode([(k, v) for k, v in params if k != 'api-key'])
+        self.base_url = url._replace(query=query).geturl()
+        return {'X-Api-Key': keys[0]}
 
     def _is_helius_rpc(self) -> bool:
         hostname = urlparse(self.base_url).hostname or ''
