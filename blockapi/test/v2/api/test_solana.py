@@ -226,9 +226,13 @@ def test_every_rpc_call_is_paced_by_the_sleep_provider():
     with Mocker() as m:
         m.post(rpc_url, json={'result': 'ok'})
         api._request('getHealth', [])
-        api._request('getHealth', [])
+        api._request('getAssetBatch', {'ids': []})
 
-    assert sleep_provider.sleep.call_args_list == [call(rpc_url, 0.2)] * 2
+    # DAS calls have their own, lower limit, so they wait on their own slot.
+    assert sleep_provider.sleep.call_args_list == [
+        call(rpc_url, 0.2),
+        call(f'{rpc_url}#das', 1.0),
+    ]
 
 
 def test_helius_api_key_goes_in_a_header_not_the_url():

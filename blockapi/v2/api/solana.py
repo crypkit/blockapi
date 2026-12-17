@@ -134,7 +134,7 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     api_options = ApiOptions(
         blockchain=Blockchain.SOLANA,
         base_url='https://api.mainnet-beta.solana.com/',
-        # Seconds between RPC calls: Helius DAS allows 10/s, keep at most half.
+        # Seconds between standard RPC calls: half of the Helius plan's 10/s.
         rate_limit=0.2,
         start_offset=0,
         max_items_per_page=1000,
@@ -150,6 +150,9 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
     STAKE_AUTHORITY_OFFSET = 44
     HELIUS_RPC_DOMAIN = 'helius-rpc.com'
     HELIUS_RETRY_DELAY = 1.1
+    # Seconds between DAS calls (getAsset*), which Helius limits separately
+    # and lower: 2/s on the free plan, 10/s on Developer.
+    DAS_RATE_LIMIT = 1.0
     HELIUS_PROGRAM_ACCOUNTS_PAGE_SIZE = 5000
     DAS_BATCH_SIZE = 1000
     _JSONRPC_INVALID_PARAMS = -32602
@@ -631,7 +634,10 @@ class SolanaApi(CustomizableBlockchainApi, BalanceMixin):
         # shortcut: without a sleep provider calls are not paced; add a local
         # limiter if another caller hits 429s.
         if self.sleep_provider:
-            self.sleep_provider.sleep(self.base_url, self.api_options.rate_limit)
+            if method.startswith('getAsset'):
+                self.sleep_provider.sleep(f'{self.base_url}#das', self.DAS_RATE_LIMIT)
+            else:
+                self.sleep_provider.sleep(self.base_url, self.api_options.rate_limit)
         if not self._is_helius_rpc():
             return self.post(body=body, headers=headers)
 
