@@ -3,6 +3,7 @@ import struct
 import time
 from datetime import datetime, timezone
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Optional
 
 import base58
@@ -18,7 +19,7 @@ from blockapi.v2.api.solana_defi.protocols.jupiter_governance import (
 )
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc, memcmp
 from blockapi.v2.base import ApiException, InvalidAddressException
-from blockapi.v2.models import AssetType, Protocol
+from blockapi.v2.models import AssetType, Coin, Protocol
 
 VOTER = 'voTpe3tHQ7AjQHMapgSue2HJFAh2cGsdokqN3XqmVSj'
 JUP_MINT = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
@@ -481,3 +482,24 @@ def test_wallet_uses_rpc_scaled_ui_amount():
     balance = SolanaApi()._parse_token_balance(raw)
     assert balance.balance_raw == 46207
     assert balance.balance == Decimal('0.00046207')
+
+
+def test_pool_tokens_become_symbols(api):
+    usdc = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+    SolanaDefiApi._das_cache[usdc] = {
+        'content': {'metadata': {'symbol': 'USDC', 'name': 'USD Coin'}},
+        'token_info': {'decimals': 6},
+    }
+    SolanaDefiApi._das_cache[SPYX] = {}  # no DAS metadata: the mint stays
+    ctx = SimpleNamespace(
+        coin=lambda m: Coin.from_api(blockchain='solana', decimals=6, address=m),
+        mints=lambda ms: {m: SimpleNamespace(scaled_ui_multiplier=None) for m in ms},
+    )
+    protocol = JupiterGovernanceDecoder.protocol
+    # only USDC has an amount (out of range): SPYX is labelled without a mint read
+    (pool,) = make_pool(
+        protocol, 'pk', 'LP', {(usdc, AssetType.LIQUIDITY_POOL): 1}, tokens=[usdc, SPYX]
+    )
+    pool = api._with_coins(pool, ctx)
+    assert pool.pool_info.tokens == ['USDC', SPYX]
+    assert pool.items[0].pool_info == pool.pool_info

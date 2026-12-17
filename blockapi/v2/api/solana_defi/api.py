@@ -12,7 +12,14 @@ from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi.base import Decoder, DecoderContext, RawAccount
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc
 from blockapi.v2.base import ApiException, InvalidAddressException
-from blockapi.v2.models import BalanceItem, Coin, FetchResult, ParseResult, Pool
+from blockapi.v2.models import (
+    UNKNOWN,
+    BalanceItem,
+    Coin,
+    FetchResult,
+    ParseResult,
+    Pool,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +102,10 @@ class SolanaDefiApi(SolanaApi):
             ctx.mints(mints, strict=False)
         except Exception as e:
             logger.warning('Solana mint prefetch failed: %s', e)
-        self._fetch_das_assets(mints, retry=rpc.retry)
+        tokens = [
+            t for ps in parsed.values() for p in ps for t in p.pool_info.tokens or ()
+        ]
+        self._fetch_das_assets(mints + tokens, retry=rpc.retry)
         pools = []
         for pid, ps in parsed.items():
             try:
@@ -202,7 +212,15 @@ class SolanaDefiApi(SolanaApi):
 
     def _with_coins(self, pool: Pool, ctx: DecoderContext) -> Pool:
         """The pool with coins set on its make_pool items. Token-2022
-        ScaledUiAmount (xStocks) amounts are scaled: prices are per UI token."""
+        ScaledUiAmount (xStocks) amounts are scaled: prices are per UI token.
+        Pool tokens become symbols (mints only when unknown), as in DeBank pools:
+        the backend puts them into the location label."""
+        info = pool.pool_info
+        if info.tokens:
+            # DAS symbol only: a mint read for a zero-amount side is not needed
+            symbols = (self._resolve_coin(m, 0).symbol for m in info.tokens)
+            symbols = (m if s == UNKNOWN else s for m, s in zip(info.tokens, symbols))
+            info = attr.evolve(info, tokens=sorted(symbols))
         items = []
         for i in pool.items:
             mint, amount, raw = i.raw['mint'], i.balance_raw, i.raw
@@ -218,10 +236,10 @@ class SolanaDefiApi(SolanaApi):
                     raw=raw,
                     is_wallet=False,
                     protocol=i.protocol,
-                    pool_info=i.pool_info,
+                    pool_info=info,
                 )
             )
-        return attr.evolve(pool, items=items)
+        return attr.evolve(pool, pool_info=info, items=items)
 
     def _mint_coin(self, mint: str, info: MintInfo, rpc: SolanaRpc) -> Coin:
         if mint not in self._das_cache:
