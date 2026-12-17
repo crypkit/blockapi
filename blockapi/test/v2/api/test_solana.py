@@ -3,12 +3,10 @@ from decimal import Decimal
 from unittest.mock import Mock, call, patch
 
 import pytest
-from requests.exceptions import ConnectionError
 from requests_mock import Mocker
 
 from blockapi.test.v2.api.conftest import read_file
 from blockapi.v2.api import SolanaApi, SolscanApi
-from blockapi.v2.api.solana import _HeliusRetry
 from blockapi.v2.base import ApiException
 from blockapi.v2.models import (
     AssetType,
@@ -221,44 +219,33 @@ def test_get_coin_retries_helius_metadata_once():
     sleep.assert_called_once_with(1.1)
 
 
-@pytest.mark.parametrize(
-    ('rpc_url', 'paced_calls'),
-    [('https://mainnet.helius-rpc.com/?api-key=k', 2), ('https://proxy/solana/', 0)],
-)
-def test_every_helius_call_is_paced_by_the_sleep_provider(rpc_url, paced_calls):
+def test_every_rpc_call_is_paced_by_the_sleep_provider():
+    rpc_url = 'https://proxy/solana/'
     sleep_provider = Mock()
     api = SolanaApi(base_url=rpc_url, sleep_provider=sleep_provider)
-    with Mocker() as m, patch('time.sleep'):
-        m.post(rpc_url, [{'status_code': 429}, {'json': {'result': 'ok'}}])
-        if paced_calls:
-            # The 429 retry is paced too.
-            assert api._request('getHealth', [], retry=_HeliusRetry())
-        else:
-            with pytest.raises(ApiException):
-                api._request('getHealth', [], retry=_HeliusRetry())
-
-    assert sleep_provider.sleep.call_args_list == [call(rpc_url, 0.2)] * paced_calls
-
-
-def test_helius_errors_do_not_carry_the_api_key():
-    rpc_url = 'https://mainnet.helius-rpc.com/?api-key=secret-key'
-    api = SolanaApi(base_url=rpc_url)
     with Mocker() as m:
-        m.post(rpc_url, status_code=403)
-        with pytest.raises(ApiException) as http_error:
+        m.post(rpc_url, json={'result': 'ok'})
+        api._request('getHealth', [])
+        api._request('getHealth', [])
+
+    assert sleep_provider.sleep.call_args_list == [call(rpc_url, 0.2)] * 2
+
+
+def test_helius_api_key_goes_in_a_header_not_the_url():
+    sleep_provider = Mock()
+    api = SolanaApi(
+        base_url='https://mainnet.helius-rpc.com/?api-key=secret-key&a=1',
+        sleep_provider=sleep_provider,
+    )
+    with Mocker() as m:
+        m.post('https://mainnet.helius-rpc.com/', status_code=403)
+        with pytest.raises(ApiException) as error:
             api._request('getHealth', [])
 
-        m.post(
-            rpc_url,
-            exc=ConnectionError('Max retries exceeded with url: /?api-key=secret-key'),
-        )
-        with pytest.raises(ConnectionError) as connection_error:
-            api._request('getHealth', [])
-
-    assert 'api-key=***' in str(http_error.value)
-    assert 'api-key=***' in str(connection_error.value)
-    assert 'secret-key' not in str(http_error.value) + str(connection_error.value)
-    assert connection_error.value.__suppress_context__
+    assert api.base_url == 'https://mainnet.helius-rpc.com/?a=1'
+    assert m.last_request.headers['X-Api-Key'] == 'secret-key'
+    assert 'secret-key' not in m.last_request.url + str(error.value)
+    sleep_provider.sleep.assert_called_once_with(api.base_url, 0.2)
 
 
 def test_build_coin_from_das_asset():

@@ -58,6 +58,19 @@ def test_get_data_connection_error(
     assert response.status_code == 1
 
 
+def test_get_data_connection_error_hides_url_credentials():
+    api = CustomizableBlockchainApi("fake_base")
+    with patch.object(api, '_get_response') as get_response:
+        get_response.side_effect = RequestsConnectionError(
+            "Max retries exceeded with url: /tokens?apiKey=secret-key&page=1"
+        )
+        response = api.get_data("test_method")
+
+    assert response.errors == [
+        "Max retries exceeded with url: /tokens?apiKey=***&page=1"
+    ]
+
+
 @pytest.fixture()
 def mocked_get_response_with_exception():
     with patch('blockapi.v2.base.CustomizableBlockchainApi._get_response') as patched:

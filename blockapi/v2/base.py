@@ -107,8 +107,10 @@ class CustomizableBlockchainApi(ABC):
                 response.raise_for_status()
             except RequestsConnectionError as connection_error:
                 sleep_seconds = 10
+                # Its message has the URL, query credentials included.
+                error = redact_url_secrets(str(connection_error))
                 logger.error(
-                    f'Exception {connection_error} occurred, will try again in {sleep_seconds}'
+                    f'Exception {error} occurred, will try again in {sleep_seconds}'
                 )
 
                 retries -= 1
@@ -116,7 +118,7 @@ class CustomizableBlockchainApi(ABC):
                 if retries <= 0 or not self.sleep_provider:
                     return FetchResult(
                         status_code=1,
-                        errors=[str(connection_error)],
+                        errors=[error],
                         time=datetime.now(timezone.utc),
                     )
 
