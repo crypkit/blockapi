@@ -46,6 +46,7 @@ class JupiterLimitOrderDecoder(Decoder):
         site_url='https://jup.ag/limit',
         has_supported_portfolio=True,
     )
+    programs = (TRIGGER_PROGRAM, LEGACY_PROGRAM)
 
     def fetch(
         self, rpc: SolanaRpc, owner: str, ctx: DecoderContext

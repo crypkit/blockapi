@@ -104,6 +104,7 @@ class RaydiumAmmDecoder(Decoder):
         site_url='https://raydium.io',
         has_supported_portfolio=True,
     )
+    programs = (AMM_V4, CPMM, FARM_V3, FARM_V5, FARM_V6)
 
     # Immutable, cached for the process (else one gPA per LP mint and run):
     # lp mint -> (pool, vault0, vault1), None for a mint without a pool.

@@ -1,8 +1,11 @@
 import base64
+import json
 import logging
+import zlib
 from datetime import datetime, timezone
 from decimal import Decimal
 from functools import cache
+from hashlib import sha256
 from typing import Collection, Iterable, Optional
 
 import attr
@@ -10,11 +13,30 @@ import base58
 
 from blockapi.v2.api.solana import MintInfo, SolanaApi
 from blockapi.v2.api.solana_defi.base import Decoder, DecoderContext, RawAccount
+from blockapi.v2.api.solana_defi.pda import find_program_address
 from blockapi.v2.api.solana_defi.rpc import SolanaRpc
 from blockapi.v2.base import ApiException, InvalidAddressException
 from blockapi.v2.models import BalanceItem, Coin, FetchResult, ParseResult, Pool
 
 logger = logging.getLogger(__name__)
+
+UNKNOWN_SCAN_TX_LIMIT = 10
+# Programs whose accounts holding a wallet's key are not DeFi positions: the
+# runtime, wallet tokens, native stake (SolanaApi reads it), lookup tables,
+# token metadata and multisig membership.
+NOT_POSITIONS = frozenset(
+    {
+        '11111111111111111111111111111111',
+        SolanaApi.TOKEN_PROGRAM_ID,
+        SolanaApi.TOKEN_2022_PROGRAM_ID,
+        'Stake11111111111111111111111111111111111111',
+        'Vote111111111111111111111111111111111111111',
+        'AddressLookupTab1e1111111111111111111111111',
+        'metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s',
+        'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
+        'SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu',
+    }
+)
 
 
 class SolanaDefiApi(SolanaApi):
@@ -111,6 +133,49 @@ class SolanaDefiApi(SolanaApi):
             incomplete_projects=sorted(incomplete),
             found_projects=sorted({p.pool_info.project_id for p in pools}),
         )
+
+    def find_unknown_programs(
+        self, address: str, until: Optional[str] = None
+    ) -> dict[str, dict]:
+        """{program: {'name', 'accounts'}} of the live accounts that hold
+        `address` in their data and are owned by a program without a decoder,
+        among the writable accounts of the wallet's newest
+        UNKNOWN_SCAN_TX_LIMIT transactions (since signature `until`, if
+        given). Flags positions opened in a protocol we cannot read yet;
+        positions held as tokens or by someone else's key are not seen. The
+        name comes from the program's on-chain Anchor IDL (None without one)."""
+        _validate_address(address)
+        rpc = SolanaRpc(self)
+        config = {'limit': UNKNOWN_SCAN_TX_LIMIT}
+        if until:
+            config['until'] = until
+        writable = set()
+        for sig in rpc._call('getSignaturesForAddress', [address, config]):
+            if sig['err']:
+                continue
+            tx = rpc._call(
+                'getTransaction',
+                [
+                    sig['signature'],
+                    {'encoding': 'jsonParsed', 'maxSupportedTransactionVersion': 1},
+                ],
+            )
+            if tx:  # jsonParsed keys include the lookup-table ones
+                keys = tx['transaction']['message']['accountKeys']
+                writable.update(k['pubkey'] for k in keys if k['writable'])
+        writable.discard(address)
+
+        known = NOT_POSITIONS.union(*(d.programs for d in self.decoders))
+        owner_key = base58.b58decode(address)
+        found: dict[str, list[str]] = {}
+        for pk, account in rpc.get_multiple_accounts(sorted(writable)).items():
+            if account and account.owner not in known and owner_key in account.data:
+                found.setdefault(account.owner, []).append(pk)
+        names = _program_names(rpc, list(found)) if found else {}
+        return {
+            program: {'name': names.get(program), 'accounts': accounts}
+            for program, accounts in found.items()
+        }
 
     def _select(self, rpc, owner, ctx, protocols, errors) -> list[Decoder]:
         """The decoders to run; fills ctx.receipts for the receipt decoders."""
@@ -247,6 +312,33 @@ def _failed(pid: str, stage: str, owner: str, error: Exception) -> Exception:
 
 def _error(error: Exception) -> str:
     return f'{type(error).__name__}: {error}'
+
+
+def _program_names(rpc: SolanaRpc, programs: list[str]) -> dict[str, str]:
+    """Names from the programs' Anchor IDL accounts, one batched read; a
+    failed read or a program without an IDL gives no name."""
+    by_idl = {_anchor_idl_address(p): p for p in programs}
+    try:
+        accounts = rpc.get_multiple_accounts(list(by_idl))
+    except Exception as e:
+        logger.warning('Solana IDL read failed: %s', e)
+        return {}
+    names = {}
+    for pk, account in accounts.items():
+        try:  # 8 discriminator, 32 authority, u32 length, zlib(json)
+            size = int.from_bytes(account.data[40:44], 'little')
+            idl = json.loads(zlib.decompress(account.data[44 : 44 + size]))
+            names[by_idl[pk]] = idl.get('name') or idl['metadata']['name']
+        except Exception:  # no IDL, or not an Anchor IDL account
+            continue
+    return names
+
+
+def _anchor_idl_address(program: str) -> str:
+    """create_with_seed(find_program_address([], program), 'anchor:idl')."""
+    base = base58.b58decode(find_program_address([], program)[0])
+    prog = base58.b58decode(program)
+    return base58.b58encode(sha256(base + b'anchor:idl' + prog).digest()).decode()
 
 
 def _validate_address(address: str) -> None:

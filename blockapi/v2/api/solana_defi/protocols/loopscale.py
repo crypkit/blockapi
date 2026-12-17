@@ -118,6 +118,7 @@ class LoopscaleDecoder(Decoder):
         site_url='https://app.loopscale.com',
         has_supported_portfolio=True,
     )
+    programs = (PROGRAM,)
 
     def receipt_mints(self, rpc, mints):
         return mints.keys() & lp_vaults(rpc).keys()

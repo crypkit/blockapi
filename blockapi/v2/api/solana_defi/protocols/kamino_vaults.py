@@ -102,6 +102,7 @@ class KaminoVaultsDecoder(Decoder):
         user_deposit=0,
         has_supported_portfolio=True,
     )
+    programs = (PROGRAM, FARMS)
 
     def receipt_mints(self, rpc, mints):
         return mints.keys() & shares_vaults(rpc).keys()
