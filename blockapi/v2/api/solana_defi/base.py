@@ -49,6 +49,8 @@ class DecoderContext:
 
 class Decoder(ABC):
     protocol: Protocol
+    # Programs owning this protocol's accounts; see find_unknown_programs.
+    programs: tuple[str, ...]
     # Cheap for wallets without positions (no gPA): runs on every gated fetch.
     always_on: bool = False
     # (rpc, {mint: MintInfo} of the wallet's fungible tokens) -> the mints whose

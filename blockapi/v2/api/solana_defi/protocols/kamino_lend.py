@@ -204,6 +204,7 @@ class KaminoLendDecoder(Decoder):
         user_deposit=0,
         has_supported_portfolio=True,
     )
+    programs = (PROGRAM,)
 
     def receipt_mints(self, rpc, mints):
         return mints.keys() & ctoken_reserves(rpc).keys()

@@ -101,6 +101,7 @@ class DeriverseDecoder(Decoder):
         user_deposit=0,
         has_supported_portfolio=True,
     )
+    programs = (PROGRAM,)
     always_on = True
 
     def pdas(self, owner, ctx):
