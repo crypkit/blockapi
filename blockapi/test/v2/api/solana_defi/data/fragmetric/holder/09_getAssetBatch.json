@@ -1,0 +1,71 @@
+{
+ "method": "getAssetBatch",
+ "params": {
+  "ids": [
+   "FRAGSEthVFL7fdqM8hxfxkfCZzUvmg21cqPJVvC1qdbo",
+   "SW1TCHLmRGTfW5xZknqQdpdarB8PD95sJYWpNp9TbFx",
+   "FRAGW7L9BxkCMbivRN5HE2iXuA196v3fHA86GY16nV4L"
+  ],
+  "options": {
+   "showFungible": true
+  }
+ },
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": [
+   {
+    "id": "FRAGSEthVFL7fdqM8hxfxkfCZzUvmg21cqPJVvC1qdbo",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Fragmetric Restaked SOL",
+      "symbol": "fragSOL"
+     },
+     "links": {
+      "image": "https://fragmetric-assets.s3.ap-northeast-2.amazonaws.com/fragsol.png"
+     }
+    },
+    "token_info": {
+     "supply": 57861785624570,
+     "decimals": 9
+    }
+   },
+   {
+    "id": "SW1TCHLmRGTfW5xZknqQdpdarB8PD95sJYWpNp9TbFx",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Switchboard",
+      "symbol": "SWTCH"
+     },
+     "links": {
+      "image": "https://arweave.net/6vzi0XguvyKL5bqvQCUgatwaVfaXMGweGlk9QlqS8Sc"
+     }
+    },
+    "token_info": {
+     "supply": 999970657511605381,
+     "decimals": 9
+    }
+   },
+   {
+    "id": "FRAGW7L9BxkCMbivRN5HE2iXuA196v3fHA86GY16nV4L",
+    "interface": "FungibleToken",
+    "content": {
+     "metadata": {
+      "name": "Fragmetric Staked SWTCH",
+      "symbol": "fragSWTCH"
+     },
+     "links": {
+      "image": "https://fragmetric-assets.s3.ap-northeast-2.amazonaws.com/fragswtch.png"
+     }
+    },
+    "token_info": {
+     "supply": 8633602531559275,
+     "decimals": 9
+    }
+   }
+  ],
+  "id": 9
+ }
+}
