@@ -1,0 +1,43 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "BinGwsPdjC9hCWHJGjMUY8UvsyH7AUZhd728bb7Vd3hW",
+   "FXqEHPV3TCHJRT5jtdUBz6mqdJC83BAGrL7VuwzRERb9",
+   "6P5B6BkHiWS6E4eHFGxjzUxpR8MwbJDp4YKuRYMsaaem",
+   "6DKBZ6PfCppkqJ9PqHfPprK2VU4QZ85wkjq5AZ2vTDBP",
+   "BniiqpU3hiLCzjMsh6WfQRoMg3KsouFzstB9vjGActQV",
+   "3bHpQbnUNMDMgrtiH7icuGeVg6uH1R5k97SrzTVg5Bga",
+   "6S8Lppsi4iF8F1jfV2ZemKXemDhX5NSUmUNeVkZVs1Bn",
+   "GNYTqW3dhPEV8rdQDVQDmgQajgZe5cuqXCFcZevM7gas",
+   "GQWwNDnbGfy6mbAMY5Rt7sx2KMtsThjHqgCH9DXJUepe",
+   "EKajskXkiUAmFBBssDgkbxXFDcnfVYNxzy1qgVZFCnpT"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.5.1",
+    "slot": 482667639
+   },
+   "value": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "id": 4
+ }
+}

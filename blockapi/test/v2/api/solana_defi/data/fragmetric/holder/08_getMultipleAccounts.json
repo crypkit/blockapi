@@ -1,0 +1,47 @@
+{
+ "method": "getMultipleAccounts",
+ "params": [
+  [
+   "FRAGSEthVFL7fdqM8hxfxkfCZzUvmg21cqPJVvC1qdbo",
+   "SW1TCHLmRGTfW5xZknqQdpdarB8PD95sJYWpNp9TbFx"
+  ],
+  {
+   "encoding": "base64"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "apiVersion": "4.5.1",
+    "slot": 482667637
+   },
+   "value": [
+    {
+     "data": [
+      "AQAAACR0/xTD+NHyXPLVQDqMql4+UT+aGFmrUfk4stUujl1u+p8t/580AAAJAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQ4AQAAJ9CG+WU8ztumjMAwcvcRXrTuusvzS/iw8Sti/PsExiAn0IcW4i3zTvYVQ1hXAxC4tLOPHfnNeHsz2a3gTtxhCEgBAAAn0Ib5ZTzO26aMwDBy9xFetO66y/NL+LDxK2L8+wTGI1jQIm7aVczkUg33oUvvSTP8oTicipjSAaXZDynX3bJITACgBCfQhvllPM7bpozAMHL3EV607rrL80v4sPErYvz7BMYjWNAibtpVzORSDfehS+9JM/yhOJyKmNIBpdkPKdfdskhcAAABGcmFnbWV0cmljIFJlc3Rha2VkIFNPTAcAAABmcmFnU09MWAAAAGh0dHBzOi8vcXVpY2tub2RlLnF1aWNrbm9kZS1pcGZzLmNvbS9pcGZzL1FtY3VlYWpYa056b1lSaGNDdjMyM1BNQzhWVkdpRHZYYWFWWGtNeVljeVVTUncBAAAACwAAAGRlc2NyaXB0aW9uTwAAAGZyYWdTT0wgaXMgU29sYW5hJ3MgZmlyc3QgbmF0aXZlIExSVCB0aGF0IHByb3ZpZGVzIG9wdGltaXplZCByZXN0YWtpbmcgcmV3YXJkcy4=",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 25344106519,
+     "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+     "rentEpoch": 18446744073709551615,
+     "space": 602
+    },
+    {
+     "data": [
+      "AQAAAAELZrRegwyFY7jHLQaQ5sSTpW5GbM0eG3zN7kjQhc35hQTL0gOc4A0JAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "base64"
+     ],
+     "executable": false,
+     "lamports": 1314664032,
+     "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+     "rentEpoch": 18446744073709551615,
+     "space": 82
+    }
+   ]
+  },
+  "id": 8
+ }
+}

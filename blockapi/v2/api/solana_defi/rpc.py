@@ -49,17 +49,43 @@ class SolanaRpc:
         responses = self._api._get_token_accounts(owner, retry=self.retry)
         return [a for r in responses for a in r['result']['value']]
 
-    def get_multiple_accounts(self, pks: list[str]) -> dict[str, Optional[RawAccount]]:
+    def get_multiple_accounts(
+        self, pks: list[str], data_slice: Optional[tuple[int, int]] = None
+    ) -> dict[str, Optional[RawAccount]]:
         pks = list(dict.fromkeys(pks))
+        config = {'encoding': 'base64'}
+        if data_slice:
+            config['dataSlice'] = {'offset': data_slice[0], 'length': data_slice[1]}
         out = {}
         for i in range(0, len(pks), self.CHUNK):
             chunk = pks[i : i + self.CHUNK]
-            res = self._call('getMultipleAccounts', [chunk, {'encoding': 'base64'}])
+            res = self._call('getMultipleAccounts', [chunk, config])
             slot = res['context']['slot']
             out.update(
                 (pk, _raw(pk, value, slot)) for pk, value in zip(chunk, res['value'])
             )
         return out
+
+    def simulate(
+        self, transaction: bytes, pks: list[str]
+    ) -> dict[str, Optional[RawAccount]]:
+        """The accounts `pks` after simulating the unsigned `transaction` (any
+        blockhash); nothing is sent. A failed simulation raises."""
+        config = {
+            'encoding': 'base64',
+            'sigVerify': False,
+            'replaceRecentBlockhash': True,
+            'accounts': {'encoding': 'base64', 'addresses': pks},
+        }
+        tx = base64.b64encode(transaction).decode()
+        res = self._call('simulateTransaction', [tx, config])
+        if err := res['value']['err']:
+            raise ApiException(f'simulation failed: {err}')
+        slot = res['context']['slot']
+        return {
+            pk: _raw(pk, value, slot)
+            for pk, value in zip(pks, res['value']['accounts'])
+        }
 
     def get_program_accounts(
         self,

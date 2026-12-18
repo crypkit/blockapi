@@ -44,6 +44,7 @@ Failure contract (chaingate / accounts_interface):
 from blockapi.v2.api.solana_defi.api import SolanaDefiApi
 from blockapi.v2.api.solana_defi.base import Decoder
 from blockapi.v2.api.solana_defi.protocols.deriverse import DeriverseDecoder
+from blockapi.v2.api.solana_defi.protocols.fragmetric import FragmetricDecoder
 from blockapi.v2.api.solana_defi.protocols.jupiter_governance import (
     JupiterGovernanceDecoder,
 )
@@ -67,6 +68,7 @@ DECODERS: list[Decoder] = [
     RaydiumAmmDecoder(),
     DeriverseDecoder(),
     JupiterLimitOrderDecoder(),
+    FragmetricDecoder(),
 ]
 
 SolanaDefiApi.decoders = DECODERS

@@ -1,0 +1,65 @@
+{
+ "method": "getTokenAccountsByOwner",
+ "params": [
+  "E2Yrok4M6XEJZm5zwxZf4X7333rb32jrc2oMYbTKfLA8",
+  {
+   "programId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  },
+  {
+   "encoding": "jsonParsed"
+  }
+ ],
+ "status": 200,
+ "response": {
+  "jsonrpc": "2.0",
+  "result": {
+   "context": {
+    "slot": 482667635,
+    "apiVersion": "4.5.0+cloudbreak0.3.0-dev.gitb16e70f.grpc18.0.2"
+   },
+   "value": [
+    {
+     "pubkey": "HFcLnBYDe9kDFeMJHtRinhp5wuRb22YMPGpu9shpMafm",
+     "account": {
+      "lamports": 1918899,
+      "data": {
+       "program": "spl-token-2022",
+       "parsed": {
+        "info": {
+         "extensions": [
+          {
+           "extension": "immutableOwner"
+          },
+          {
+           "extension": "transferHookAccount",
+           "state": {
+            "transferring": false
+           }
+          }
+         ],
+         "isNative": false,
+         "mint": "FRAGW7L9BxkCMbivRN5HE2iXuA196v3fHA86GY16nV4L",
+         "owner": "E2Yrok4M6XEJZm5zwxZf4X7333rb32jrc2oMYbTKfLA8",
+         "state": "initialized",
+         "tokenAmount": {
+          "amount": "19937800406",
+          "decimals": 9,
+          "uiAmount": 19.937800406,
+          "uiAmountString": "19.937800406"
+         }
+        },
+        "type": "account"
+       },
+       "space": 175
+      },
+      "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+      "executable": false,
+      "rentEpoch": 18446744073709551615,
+      "space": 175
+     }
+    }
+   ]
+  },
+  "id": 2
+ }
+}
