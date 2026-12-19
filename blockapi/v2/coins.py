@@ -225,6 +225,14 @@ COIN_KSM = Coin(
     info=CoinInfo(coingecko_id=CoingeckoId.KUSAMA, tags=['native']),
 )
 
+COIN_TAO = Coin(
+    symbol='TAO',
+    name='Bittensor',
+    decimals=9,
+    blockchain=Blockchain.BITTENSOR,
+    info=CoinInfo(coingecko_id=CoingeckoId.BITTENSOR, tags=['native']),
+)
+
 COIN_ATOM = Coin(
     symbol='ATOM',
     name='Cosmos Hub',

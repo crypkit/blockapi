@@ -1,4 +1,5 @@
 from blockapi.v2.api.bitaps import BitapsLitecoinApi
+from blockapi.v2.api.bittensor import BittensorApi
 from blockapi.v2.api.blockchain_info import BlockchainInfoApi
 from blockapi.v2.api.blockchainos import BlockchainosApi
 from blockapi.v2.api.blockchair import (
