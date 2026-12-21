@@ -44,6 +44,7 @@ class JupiterGovernanceDecoder(Decoder):
         site_url='https://vote.jup.ag',
         has_supported_portfolio=True,
     )
+    programs = (PROGRAM,)
     always_on = True
 
     def pdas(self, owner: str, ctx: DecoderContext) -> list[str]:

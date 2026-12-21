@@ -1419,3 +1419,6 @@ class ParseResult:
     # Project ids that returned positions (to gate later fetches). None = not
     # reported.
     found_projects: Optional[list[str]] = None
+    # {program: {'name', 'accounts'}} of programs without a decoder that hold
+    # the wallet (see SolanaDefiApi.find_unknown_programs). None = not checked.
+    unknown_programs: Optional[dict[str, dict]] = None

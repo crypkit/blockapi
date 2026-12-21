@@ -120,6 +120,7 @@ class RaydiumClmmDecoder(Decoder):
         site_url='https://raydium.io',
         has_supported_portfolio=True,
     )
+    programs = (CLMM, LOCK)
     # Token accounts and PDAs only, unless the owner ever opened a limit order.
     always_on = True
 
