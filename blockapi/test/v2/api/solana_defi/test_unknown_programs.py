@@ -4,6 +4,7 @@ import os
 import zlib
 
 import base58
+import pytest
 from requests_mock import ANY
 
 from blockapi.v2.api import SolanaDefiApi
@@ -74,7 +75,7 @@ def test_find_unknown_programs(requests_mock):
     }
     assert calls[0] == (
         'getSignaturesForAddress',
-        [WALLET, {'limit': 10, 'until': 'last'}],
+        [WALLET, {'limit': 1000, 'until': 'last'}],
     )
     # the failed transaction is not read; the wallet and read-only keys are not
     assert [c[1][0] for c in calls if c[0] == 'getTransaction'] == ['ok']
@@ -86,3 +87,30 @@ def _idl(idl: dict) -> bytes:
     """Anchor IDL account: discriminator, authority, u32 length, zlib(json)."""
     packed = zlib.compress(json.dumps(idl).encode())
     return b'\x00' * 40 + len(packed).to_bytes(4, 'little') + packed
+
+
+@pytest.mark.parametrize(
+    'until, config, fetched',
+    [(None, {'limit': 10}, 10), ('last', {'limit': 1000, 'until': 'last'}, 100)],
+)
+def test_find_unknown_programs_limits(requests_mock, until, config, fetched):
+    calls = []
+
+    def respond(request, context):
+        body = request.json()
+        calls.append((body['method'], body['params']))
+        result = None  # no transaction, no accounts
+        if body['method'] == 'getSignaturesForAddress':
+            result = [
+                {'signature': f's{i}', 'err': None}
+                for i in range(min(150, body['params'][1]['limit']))
+            ]
+        elif body['method'] == 'getMultipleAccounts':
+            result = {'context': {'slot': 1}, 'value': []}
+        return {'jsonrpc': '2.0', 'id': body['id'], 'result': result}
+
+    requests_mock.post(ANY, json=respond)
+    assert SolanaDefiApi().find_unknown_programs(WALLET, until=until) == {}
+    assert calls[0][1] == [WALLET, config]
+    reads = [c[1][0] for c in calls if c[0] == 'getTransaction']
+    assert reads == [f's{i}' for i in range(fetched)]

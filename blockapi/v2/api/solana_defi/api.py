@@ -20,7 +20,12 @@ from blockapi.v2.models import BalanceItem, Coin, FetchResult, ParseResult, Pool
 
 logger = logging.getLogger(__name__)
 
-UNKNOWN_SCAN_TX_LIMIT = 10
+# First check of a wallet reads its newest few transactions; later checks
+# read every signature since the last check (one RPC page holds 1000), but
+# fetch at most UNKNOWN_SCAN_TX_LIMIT of them.
+UNKNOWN_FIRST_SCAN_TX_LIMIT = 10
+UNKNOWN_SCAN_TX_LIMIT = 100
+SIGNATURES_PAGE_LIMIT = 1000
 # Programs whose accounts holding a wallet's key are not DeFi positions: the
 # runtime, wallet tokens, native stake (SolanaApi reads it), lookup tables,
 # token metadata and multisig membership.
@@ -139,24 +144,30 @@ class SolanaDefiApi(SolanaApi):
     ) -> dict[str, dict]:
         """{program: {'name', 'accounts'}} of the live accounts that hold
         `address` in their data and are owned by a program without a decoder,
-        among the writable accounts of the wallet's newest
-        UNKNOWN_SCAN_TX_LIMIT transactions (since signature `until`, if
-        given). Flags positions opened in a protocol we cannot read yet;
+        among the writable accounts of the wallet's transactions since
+        signature `until` (newest UNKNOWN_SCAN_TX_LIMIT successful ones), or
+        of its newest UNKNOWN_FIRST_SCAN_TX_LIMIT without `until`. Flags positions opened in a protocol we cannot read yet;
         positions held as tokens or by someone else's key are not seen. The
         name comes from the program's on-chain Anchor IDL (None without one)."""
         _validate_address(address)
         rpc = SolanaRpc(self)
-        config = {'limit': UNKNOWN_SCAN_TX_LIMIT}
         if until:
-            config['until'] = until
+            config = {'limit': SIGNATURES_PAGE_LIMIT, 'until': until}
+        else:
+            config = {'limit': UNKNOWN_FIRST_SCAN_TX_LIMIT}
+        signatures = [
+            sig['signature']
+            for sig in rpc._call('getSignaturesForAddress', [address, config])
+            if not sig['err']
+        ]
+        # shortcut: more new txs than this per sync are skipped (oldest
+        # first); raise the limit if busy wallets miss positions
         writable = set()
-        for sig in rpc._call('getSignaturesForAddress', [address, config]):
-            if sig['err']:
-                continue
+        for signature in signatures[:UNKNOWN_SCAN_TX_LIMIT]:
             tx = rpc._call(
                 'getTransaction',
                 [
-                    sig['signature'],
+                    signature,
                     {'encoding': 'jsonParsed', 'maxSupportedTransactionVersion': 1},
                 ],
             )
