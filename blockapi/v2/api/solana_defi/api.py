@@ -28,7 +28,8 @@ UNKNOWN_SCAN_TX_LIMIT = 100
 SIGNATURES_PAGE_LIMIT = 1000
 # Programs whose accounts holding a wallet's key are not DeFi positions: the
 # runtime, wallet tokens, native stake (SolanaApi reads it), lookup tables,
-# token metadata and multisig membership.
+# token metadata, multisig membership, airdrop claims, bridges, NFTs and
+# governance votes.
 NOT_POSITIONS = frozenset(
     {
         '11111111111111111111111111111111',
@@ -40,6 +41,21 @@ NOT_POSITIONS = frozenset(
         'metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s',
         'SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf',
         'SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu',
+        # airdrop/claim distributors: claim receipts, not positions
+        'DiS3nNjFVMieMgmiQFm6wgJL7nevk4NrhXKLbtEH1Z2R',
+        'DiSLRwcSFvtwvMWSs7ubBMvYRaYNYupa76ZSuYLe6D7j',
+        'MRKGLMizK9XSTaD1d1jbVkdHZbQVCSnPpYiTw9aKQv8',
+        'meRjbQXFNf5En86FXT2YPz1dQzLj4Yb3xK8u1MVgqpb',
+        'E7HtfkEMhmn9uwL7EFNydcXBWy5WCYN1vFmKKjipEH1x',
+        'GenieRGuCtgfDGThwjp2GLreQMFtJoG1fqFE8MF1gAzG',
+        'pDisRpxvnFw4osSqDPqMJ62tLsVQGsHL4tMX23ArYrL',
+        'ARDPkhymCbfdan375FCgPnBJQvUfHeb7nHVdBfwWSxrp',
+        # Wormhole core and NTT bridge records
+        'worm2ZoG2kUd4vFXhvjh93UUH596ayRfgQ2MgjNMTth',
+        '4T5m5NtRVewiCVzP2mnfeUoMYRqncfkrS21X2dhVCNRT',
+        # Metaplex Core NFTs and SPL Governance votes
+        'CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d',
+        'GovaE4iu227srtG2s3tZzB4RmWBzw8sTwrCLZz7kN7rY',
     }
 )
 
