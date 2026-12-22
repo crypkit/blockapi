@@ -65,6 +65,8 @@ xpub_test_address = 'xpub6CUGRUonZSQ4TWtTMmzXdrXDtypWKiKrhko4egpiMZbpiaQL2jkwSB1
 # noinspection SpellCheckingInspection
 ltc_test_address = 'M8T1B2Z97gVdvmfkQcAtYbEepune1tzGua'
 # noinspection SpellCheckingInspection
+nano_test_address = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'
+# noinspection SpellCheckingInspection
 zec_test_address = 't1KstBMLVrYoHN5jrq5hKNGgERC1NodvfnS'
 
 
