@@ -13,6 +13,7 @@ from blockapi.v2.api.debank import DebankApi, DebankApp, DebankPrediction
 from blockapi.v2.api.ethplorer import EthplorerApi
 from blockapi.v2.api.haskoin import HaskoinApi
 from blockapi.v2.api.litecoinspace import LitecoinSpaceApi
+from blockapi.v2.api.nano import NanoRpcApi
 from blockapi.v2.api.optimistic_etherscan import OptimismEtherscanApi
 from blockapi.v2.api.solana import SolanaApi, SolscanApi
 from blockapi.v2.api.solana_defi import SolanaDefiApi

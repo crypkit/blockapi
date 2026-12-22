@@ -422,6 +422,14 @@ COIN_LTC = Coin(
     info=CoinInfo(coingecko_id=CoingeckoId.LITECOIN),
 )
 
+COIN_XNO = Coin(
+    symbol='XNO',
+    name='Nano',
+    decimals=30,
+    blockchain=Blockchain.NANO,
+    info=CoinInfo(coingecko_id=CoingeckoId.NANO),
+)
+
 
 COIN_DOGE = Coin(
     symbol='DOGE',
